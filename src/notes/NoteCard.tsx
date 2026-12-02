@@ -1,4 +1,4 @@
-import { Icon } from "../components/Icon";
+import { Paw } from "../components/CatArt";
 import type { Note } from "./types";
 
 const MAX_ITEMS = 6;
@@ -22,7 +22,7 @@ export function NoteCard({ note, onOpen }: { note: Note; onOpen: () => void }) {
         {note.title.trim() && (
           <h3 className="min-w-0 flex-1 break-words font-display text-lg font-semibold leading-snug">{note.title}</h3>
         )}
-        {note.pinned && <Icon name="pin" size={16} className="ml-auto mt-1 shrink-0 text-primary" />}
+        {note.pinned && <Paw size={17} className="ml-auto mt-1 shrink-0 text-primary" />}
       </div>
 
       {note.kind === "text" && note.body.trim() && (
