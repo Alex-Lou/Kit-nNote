@@ -6,10 +6,11 @@ pas de compte, pas de serveur, rien ne quitte l'appareil.
 - Notes texte et **listes à cocher** (on passe de l'une à l'autre sans rien perdre)
 - **Recherche** dans tout (sans souci des accents : « ete » trouve « Été »)
 - **Couleurs**, **étiquettes** (#maison, #nous…), notes **épinglées**
-- Sauvegarde automatique, suppression avec **Annuler**
+- Sauvegarde automatique, suppression avec **Annuler**, **corbeille** de 30 jours
 - Listes : **Tout décocher** / **Retirer** les cochées (avec Annuler)
 - **Copier** une note en texte propre, pour l'envoyer dans un message
-- **Export / restauration** dans un fichier JSON (Téléchargements, Drive…)
+- **Export / restauration** dans un fichier JSON (Téléchargements, Drive…),
+  avec un rappel discret si le dernier export date de plus de 14 jours
 - Pastille **Nouvelle version disponible** quand un APK plus récent sort
 - Deux thèmes, repris de MemoCat : **Neo** (nuit) et **Scrapbook** (papier)
 
@@ -88,8 +89,14 @@ de l'app (`src/assets/cat/`), copiés au déploiement.
 
 ## Données
 
-- Une note supprimée reste récupérable (bouton *Annuler*) jusqu'au prochain
-  lancement de l'app.
+- Une note supprimée (ou vidée puis quittée) va dans la **corbeille** :
+  récupérable 30 jours, puis effacée toute seule au lancement suivant.
+  *Supprimer définitivement* / *Vider la corbeille* demandent confirmation.
 - La restauration **ajoute** les notes du fichier : une note déjà présente
   garde sa version la plus récente, rien n'est effacé.
-- Désinstaller l'app efface ses notes : exporter avant.
+- Désinstaller l'app, « Effacer les données » ou réinitialiser le téléphone
+  efface ses notes : seul un export (fichier gardé ailleurs) protège de ça.
+  L'app ne bloque pas la sauvegarde automatique Android (Google), mais sa
+  restauration n'est pas garantie pour une app hors Play Store.
+- La clé de signature (`.jks`) ne peut pas être relue depuis GitHub : la
+  garder en double. Sans elle, plus de mise à jour par-dessus.

@@ -9,6 +9,8 @@ import { BackupError, parseBackup, toBackup } from "./notes/backup";
 import { openBackupFile, saveBackupFile } from "./notes/backupFile";
 import { NoteCard } from "./notes/NoteCard";
 import { NoteEditor } from "./notes/NoteEditor";
+import { backupIsDue, daysAgo } from "./notes/trash";
+import { TrashSheet } from "./notes/TrashSheet";
 import { allTags, filterNotes } from "./notes/search";
 import { emptyNote, type Note, type NoteKind } from "./notes/types";
 import { useNotes } from "./notes/useNotes";
@@ -24,7 +26,7 @@ export default function App() {
   }, []);
   const clearToast = useCallback(() => setToast(null), []);
 
-  const { notes, state, save, remove, importNotes } = useNotes(
+  const { notes, trash, state, save, remove, restore, purge, importNotes } = useNotes(
     useCallback((m: string) => notify(m, { tone: "error" }), [notify]),
   );
 
@@ -32,6 +34,26 @@ export default function App() {
   const [tag, setTag] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [trashOpen, setTrashOpen] = useState(false);
+  // Opened once the menu's own Back entry is gone, so the two never cross.
+  const trashAfterMenu = useRef(false);
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+    if (trashAfterMenu.current) {
+      trashAfterMenu.current = false;
+      setTrashOpen(true);
+    }
+  }, []);
+  const [lastBackup, setLastBackupState] = useState<number | null>(readLastBackup);
+  const setLastBackup = (ts: number) => {
+    setLastBackupState(ts);
+    try {
+      localStorage.setItem(LAST_BACKUP_KEY, String(ts));
+    } catch {
+      /* ignore: only the reminder is affected */
+    }
+  };
+  const backupDue = state === "ready" && backupIsDue(lastBackup, notes.length);
   const [updateReady, setUpdateReady] = useState(false);
 
   // Once per launch, quietly: is a newer APK out?
@@ -68,17 +90,27 @@ export default function App() {
   const onDelete = useCallback(
     (note: Note) => {
       const undo = remove(note);
-      notify("Note supprimée", { action: { label: "Annuler", run: undo } });
+      notify("Note mise à la corbeille", { action: { label: "Annuler", run: undo } });
     },
     [remove, notify],
   );
-  const onDiscard = useCallback((note: Note) => void remove(note), [remove]);
+  // A saved note that was emptied: it goes to the trash as it was last saved
+  // (not empty), with a way back — never silently.
+  const onDiscard = useCallback(
+    (note: Note) => {
+      const saved = notes.find((n) => n.id === note.id) ?? note;
+      const undo = remove(saved);
+      notify("Note vide mise à la corbeille", { action: { label: "Annuler", run: undo } });
+    },
+    [notes, remove, notify],
+  );
   const closeEditor = useCallback(() => setEditing(null), []);
 
   const exportNotes = async () => {
     try {
       const day = new Date().toISOString().slice(0, 10);
       if (await saveBackupFile(`kit-nnote-${day}.json`, toBackup(notes))) {
+        setLastBackup(Date.now());
         notify(`${notes.length} note${notes.length > 1 ? "s" : ""} sauvegardée${notes.length > 1 ? "s" : ""}`);
       }
     } catch (e) {
@@ -126,8 +158,14 @@ export default function App() {
             >
               <Icon name={theme === "neo" ? "sun" : "moon"} />
             </button>
-            <button type="button" onClick={() => setMenuOpen(true)} aria-label="Plus d'options" className="icon-btn">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label={backupDue ? "Plus d'options (sauvegarde conseillée)" : "Plus d'options"}
+              className="icon-btn relative"
+            >
               <Icon name="more" />
+              {backupDue && <span className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full bg-primary" />}
             </button>
           </div>
 
@@ -243,13 +281,18 @@ export default function App() {
         />
       )}
 
-      <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} title="Sauvegarde">
+      <Sheet open={menuOpen} onClose={closeMenu} title="Sauvegarde et corbeille">
         {(close) => (
           <>
             <SheetItem
               icon={<Icon name="download" />}
               label="Exporter mes notes"
-              hint="Un fichier à garder en lieu sûr"
+              hint={
+                lastBackup === null
+                  ? "Jamais fait : un fichier à garder en lieu sûr"
+                  : `Dernière sauvegarde ${daysAgo(lastBackup)}`
+              }
+              highlight={backupDue}
               onClick={() => {
                 close();
                 void exportNotes();
@@ -264,11 +307,43 @@ export default function App() {
                 void importFile();
               }}
             />
+            <SheetItem
+              icon={<Icon name="trash" />}
+              label={trash.length ? `Corbeille (${trash.length})` : "Corbeille"}
+              hint="Les notes supprimées, gardées 30 jours"
+              onClick={() => {
+                trashAfterMenu.current = true;
+                close();
+              }}
+            />
           </>
         )}
       </Sheet>
 
+      <TrashSheet
+        open={trashOpen}
+        onClose={() => setTrashOpen(false)}
+        trash={trash}
+        onRestore={(n) => {
+          restore(n);
+          notify("Note restaurée");
+        }}
+        onPurge={purge}
+      />
+
       <Toast toast={toast} onDone={clearToast} />
     </div>
   );
+}
+
+const LAST_BACKUP_KEY = "knote.lastBackup";
+
+/** When the notes were last exported (kept on this device, for the reminder). */
+function readLastBackup(): number | null {
+  try {
+    const n = Number(localStorage.getItem(LAST_BACKUP_KEY));
+    return Number.isFinite(n) && n > 0 ? n : null;
+  } catch {
+    return null;
+  }
 }

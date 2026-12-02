@@ -1,4 +1,5 @@
 import { isTauri } from "@tauri-apps/api/core";
+import { isExpired, TRASH_DAYS, type TrashedNote } from "./trash";
 import type { Note } from "./types";
 
 /**
@@ -6,12 +7,24 @@ import type { Note } from "./types";
  * shows; this is the durable copy it writes through to.
  */
 export interface NotesStore {
-  /** Every note not deleted. Notes left deleted by the last session are purged first. */
-  loadAll(): Promise<Note[]>;
-  /** Insert or replace a note (also brings a deleted note back). */
+  /** The notes, and the trash. Notes in the trash for TRASH_DAYS are erased first. */
+  loadAll(now: number): Promise<{ notes: Note[]; trash: TrashedNote[] }>;
+  /** Insert or replace a note (also brings a note back from the trash). */
   save(note: Note): Promise<void>;
-  /** Mark a note deleted; it stays recoverable with save() until the next launch. */
+  /** Move a note to the trash; save() brings it back. */
   remove(id: string, at: number): Promise<void>;
+  /** Erase a note for good — only ever one already in the trash. */
+  purge(id: string): Promise<void>;
+}
+
+function split(all: (Note & { deletedAt?: number | null })[]): { notes: Note[]; trash: TrashedNote[] } {
+  const notes: Note[] = [];
+  const trash: TrashedNote[] = [];
+  for (const { deletedAt, ...n } of all) {
+    if (deletedAt == null) notes.push(n);
+    else trash.push({ ...n, deletedAt });
+  }
+  return { notes, trash };
 }
 
 // ---------------------------------------------------------------- SQLite --
@@ -27,6 +40,7 @@ interface Row {
   pinned: number;
   created_at: number;
   updated_at: number;
+  deleted_at: number | null;
 }
 
 function safeJsonArray<T>(text: string): T[] {
@@ -38,7 +52,7 @@ function safeJsonArray<T>(text: string): T[] {
   }
 }
 
-function fromRow(r: Row): Note {
+function fromRow(r: Row): Note & { deletedAt: number | null } {
   return {
     id: r.id,
     kind: r.kind === "checklist" ? "checklist" : "text",
@@ -50,6 +64,7 @@ function fromRow(r: Row): Note {
     pinned: r.pinned === 1,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
+    deletedAt: r.deleted_at,
   };
 }
 
@@ -59,10 +74,11 @@ async function sqliteStore(): Promise<NotesStore> {
   const db = await Database.load("sqlite:knote.db");
 
   return {
-    async loadAll() {
-      await db.execute("DELETE FROM notes WHERE deleted_at IS NOT NULL");
+    async loadAll(now) {
+      const cutoff = now - TRASH_DAYS * 24 * 60 * 60 * 1000;
+      await db.execute("DELETE FROM notes WHERE deleted_at IS NOT NULL AND deleted_at <= $1", [cutoff]);
       const rows = await db.select<Row[]>("SELECT * FROM notes");
-      return rows.map(fromRow);
+      return split(rows.map(fromRow));
     },
     async save(n) {
       await db.execute(
@@ -89,6 +105,9 @@ async function sqliteStore(): Promise<NotesStore> {
     async remove(id, at) {
       await db.execute("UPDATE notes SET deleted_at = $1 WHERE id = $2", [at, id]);
     },
+    async purge(id) {
+      await db.execute("DELETE FROM notes WHERE id = $1 AND deleted_at IS NOT NULL", [id]);
+    },
   };
 }
 
@@ -108,20 +127,25 @@ function browserStore(): NotesStore {
   const write = (all: ReturnType<typeof read>) => localStorage.setItem(KEY, JSON.stringify(all));
 
   return {
-    async loadAll() {
+    async loadAll(now) {
       const all = read();
-      for (const [id, n] of Object.entries(all)) if (n.deletedAt) delete all[id];
+      for (const [id, n] of Object.entries(all)) if (n.deletedAt && isExpired(n.deletedAt, now)) delete all[id];
       write(all);
-      return Object.values(all);
+      return split(Object.values(all));
     },
     async save(n) {
       const all = read();
-      all[n.id] = { ...n };
+      all[n.id] = { ...n, deletedAt: undefined };
       write(all);
     },
     async remove(id, at) {
       const all = read();
       if (all[id]) all[id].deletedAt = at;
+      write(all);
+    },
+    async purge(id) {
+      const all = read();
+      if (all[id]?.deletedAt) delete all[id];
       write(all);
     },
   };

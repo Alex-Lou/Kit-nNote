@@ -31,11 +31,14 @@ export function SheetItem({
   icon,
   label,
   hint,
+  highlight = false,
   onClick,
 }: {
   icon: ReactNode;
   label: string;
   hint?: string;
+  /** Draw attention to it (e.g. a backup that is due). */
+  highlight?: boolean;
   onClick: () => void;
 }) {
   return (
@@ -47,7 +50,7 @@ export function SheetItem({
       <span className="grid h-10 w-10 place-items-center rounded-full bg-surface-2 text-accent">{icon}</span>
       <span className="flex flex-col">
         <span className="font-medium">{label}</span>
-        {hint && <span className="text-sm text-text-muted">{hint}</span>}
+        {hint && <span className={`text-sm ${highlight ? "font-medium text-primary" : "text-text-muted"}`}>{hint}</span>}
       </span>
     </button>
   );
