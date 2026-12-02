@@ -64,11 +64,15 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      # gen/android is not committed: generate it fresh.
+      # gen/android is not committed: generate it fresh, then put our launcher
+      # icons in it (init writes Tauri's default ones). Adaptive icon: night
+      # background, the cat notebook in the safe zone, a monochrome layer.
       - name: Generate the Android project
         run: |
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           npx tauri android init --ci
+          res=src-tauri/gen/android/app/src/main/res
+          cp -r src-tauri/icons/android/. "$res/"
 
       # The run number is the build number: baked into the app (to compare
       # with the latest release) and used as Android's versionCode.

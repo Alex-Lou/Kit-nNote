@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3d9a"/><stop offset=".52" stop-color="#a855f7"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+  <radialGradient id="ibg" cx="30%" cy="18%" r="95%"><stop offset="0" stop-color="#2a1a55"/><stop offset=".55" stop-color="#140f2c"/><stop offset="1" stop-color="#0d0b1a"/></radialGradient>
+  <radialGradient id="ihl" cx="30%" cy="18%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="iear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd2e6"/><stop offset="1" stop-color="#ffd2e6" stop-opacity=".2"/></linearGradient>
+  <radialGradient id="iblush"><stop offset="0" stop-color="#ffd2e6" stop-opacity=".9"/><stop offset="1" stop-color="#ffd2e6" stop-opacity="0"/></radialGradient>
+  <filter id="ish" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="28" stdDeviation="34" flood-color="#ff3d9a" flood-opacity=".38"/></filter>
+  <clipPath id="ipage"><rect x="252" y="250" width="520" height="590" rx="84"/></clipPath>
+</defs>
+<g transform="translate(512 512) scale(0.78) translate(-512 -488)">
+
+<g filter="url(#ish)">
+  <path d="M262 470 C226 330 236 196 300 150 C350 128 446 210 500 290 Z" fill="url(#ig)"/>
+  <path d="M762 470 C798 330 788 196 724 150 C674 128 578 210 524 290 Z" fill="url(#ig)"/>
+  <rect x="252" y="250" width="520" height="590" rx="84" fill="url(#ig)"/>
+</g>
+<path d="M298 352 C282 290 290 222 316 200 C346 198 400 244 434 290 Z" fill="url(#iear)" opacity=".75"/>
+<path d="M726 352 C742 290 734 222 708 200 C678 198 624 244 590 290 Z" fill="url(#iear)" opacity=".75"/>
+<g clip-path="url(#ipage)">
+  <rect x="252" y="250" width="520" height="590" fill="url(#ihl)"/>
+  <rect x="252" y="250" width="54" height="590" fill="#0d0b1a" opacity=".12"/>
+</g>
+<!-- sleepy face -->
+<g fill="#0d0b1a">
+  <path d="M398 440 Q440 482 482 440 Q440 462 398 440 Z" stroke="#0d0b1a" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M542 440 Q584 482 626 440 Q584 462 542 440 Z" stroke="#0d0b1a" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M492 492 C492 482 532 482 532 492 C532 500 518 509 512 511 C506 509 492 500 492 492 Z"/>
+</g>
+<ellipse cx="380" cy="500" rx="46" ry="26" fill="url(#iblush)"/>
+<ellipse cx="644" cy="500" rx="46" ry="26" fill="url(#iblush)"/>
+<g stroke="#0d0b1a" stroke-width="34" stroke-linecap="round" opacity=".9">
+  <path d="M370 618 H654 M370 712 H590"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<g transform="translate(512 512) scale(0.78) translate(-512 -488)">
+
+<g>
+  <path d="M262 470 C226 330 236 196 300 150 C350 128 446 210 500 290 Z" fill="#fff"/>
+  <path d="M762 470 C798 330 788 196 724 150 C674 128 578 210 524 290 Z" fill="#fff"/>
+  <rect x="252" y="250" width="520" height="590" rx="84" fill="#fff"/>
+</g>
+<!-- sleepy face -->
+<g fill="#000">
+  <path d="M398 440 Q440 482 482 440 Q440 462 398 440 Z" stroke="#000" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M542 440 Q584 482 626 440 Q584 462 542 440 Z" stroke="#000" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M492 492 C492 482 532 482 532 492 C532 500 518 509 512 511 C506 509 492 500 492 492 Z"/>
+</g>
+<g stroke="#000" stroke-width="34" stroke-linecap="round" opacity=".9">
+  <path d="M370 618 H654 M370 712 H590"/>
+</g>
+</g>
+</svg>
