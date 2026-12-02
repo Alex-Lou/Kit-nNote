@@ -1,0 +1,160 @@
+/*
+ * Design tokens — the single source of truth for every value, in three levels
+ * (same structure and palettes as MemoCat, so the apps look like a family):
+ *
+ *   1. Primitives   the raw palette and sizes. Read only by this file.
+ *   2. Roles        what a colour is for (background, text, accent…), one set
+ *                   per app theme toggled by data-theme on <html>: "neo" (dark
+ *                   néo-rétro, default) and "scrapbook" (warm paper).
+ *                   Tailwind maps them to classes (bg-surface, text-muted…).
+ *   3. Zones        the notes' own tokens (note colours), built from the two
+ *                   levels above.
+ *
+ * Components use levels 2 and 3 only, never a raw value.
+ */
+
+/* ============================== 1. Primitives ============================== */
+:root {
+  --pal-white: #ffffff;
+  --pal-black: #000000;
+
+  /* Neo palette (MemoCat) */
+  --pal-night-950: #0d0b1a;
+  --pal-night-900: #14102b;
+  --pal-night-850: #171334;
+  --pal-night-800: #201a4d;
+  --pal-lilac-50: #ecebff;
+  --pal-lilac-400: #9a94c8;
+  --pal-ink-950: #12071a;
+  --pal-pink-500: #ff3d9a;
+  --pal-cyan-400: #22d3ee;
+  --pal-purple-500: #a855f7;
+  --pal-coral-500: #ff5d73;
+  --pal-green-500: #3fbf7f;
+  --pal-amber-400: #f5b83d;
+
+  /* Scrapbook palette (MemoCat) */
+  --pal-sand-200: #f2e9da;
+  --pal-sand-250: #efe3d1;
+  --pal-sand-300: #e4d6bf;
+  --pal-paper-0: #fffdf9;
+  --pal-paper-50: #fffaf1;
+  --pal-paper-100: #fbf2e4;
+  --pal-brown-800: #3c332a;
+  --pal-brown-500: #8a7c68;
+  --pal-rose-500: #c65b7c;
+  --pal-sage-500: #6f9a76;
+  --pal-copper-500: #d98b53;
+  --pal-red-700: #c0392b;
+  --pal-plum-400: #9b7bb8;
+  --pal-teal-500: #4f9a9f;
+  --pal-mustard-500: #d4a73a;
+
+  /* Shapes & type */
+  --radius: 18px;
+  --radius-sm: 12px;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Phone frame: the app draws under the status and navigation bars. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --content-w: 46rem;
+}
+
+/* ================================ 2. Roles ================================= */
+
+/* ---------- NEO (default) : dark néo-rétro Y2K ---------- */
+:root,
+:root[data-theme="neo"] {
+  --color-bg: var(--pal-night-950);
+  --color-bg-2: var(--pal-night-900);
+  --color-surface: var(--pal-night-850);
+  --color-surface-2: var(--pal-night-800);
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-text: var(--pal-lilac-50);
+  --color-text-muted: var(--pal-lilac-400);
+  --color-primary: var(--pal-pink-500);
+  --color-primary-foreground: var(--pal-ink-950);
+  --color-accent: var(--pal-cyan-400);
+  --color-accent-2: var(--pal-purple-500);
+  --color-danger: var(--pal-coral-500);
+
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-script: "Caveat", cursive;
+
+  --grad: linear-gradient(135deg, var(--pal-pink-500) 0%, var(--pal-purple-500) 52%, var(--pal-cyan-400) 100%);
+  --glow: 0 0 26px rgba(255, 61, 154, 0.35);
+  --shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
+  --scrim: rgba(5, 3, 12, 0.6);
+
+  --app-bg:
+    radial-gradient(62vw 62vw at 8% -12%, rgba(168, 85, 247, 0.28), transparent 60%),
+    radial-gradient(52vw 52vw at 112% 8%, rgba(34, 211, 238, 0.18), transparent 60%),
+    radial-gradient(46vw 46vw at 50% 122%, rgba(255, 61, 154, 0.2), transparent 60%),
+    var(--pal-night-950);
+
+  /* How much of a note's colour tints its card. */
+  --note-tint: 16%;
+
+  color-scheme: dark;
+}
+
+/* ---------- SCRAPBOOK : chaleureux, papier ---------- */
+:root[data-theme="scrapbook"] {
+  --color-bg: var(--pal-sand-200);
+  --color-bg-2: var(--pal-sand-250);
+  --color-surface: var(--pal-paper-50);
+  --color-surface-2: var(--pal-paper-100);
+  --color-border: var(--pal-sand-300);
+  --color-text: var(--pal-brown-800);
+  --color-text-muted: var(--pal-brown-500);
+  --color-primary: var(--pal-rose-500);
+  --color-primary-foreground: var(--pal-paper-0);
+  --color-accent: var(--pal-sage-500);
+  --color-accent-2: var(--pal-copper-500);
+  --color-danger: var(--pal-red-700);
+
+  --font-display: "Caveat", "Inter", cursive;
+  --font-script: "Caveat", cursive;
+
+  --grad: linear-gradient(135deg, var(--pal-copper-500) 0%, var(--pal-rose-500) 100%);
+  --glow: 0 8px 22px -10px rgba(198, 91, 124, 0.45);
+  --shadow: 0 16px 30px -18px rgba(120, 90, 60, 0.55);
+  --scrim: rgba(60, 51, 42, 0.35);
+
+  --app-bg:
+    radial-gradient(50vw 50vw at 0% 0%, rgba(217, 139, 83, 0.14), transparent 60%),
+    radial-gradient(50vw 50vw at 100% 18%, rgba(198, 91, 124, 0.1), transparent 60%),
+    var(--pal-sand-200);
+
+  --note-tint: 22%;
+
+  color-scheme: light;
+}
+
+/* ================================ 3. Zones ================================= */
+
+/* 🗒️ Note colours: the accent of each colour, per theme. A card mixes it into
+   the surface (--note-tint) and uses it plain for its edge and checkboxes. */
+:root,
+:root[data-theme="neo"] {
+  --note-none: var(--color-border);
+  --note-rose: var(--pal-pink-500);
+  --note-violet: var(--pal-purple-500);
+  --note-cyan: var(--pal-cyan-400);
+  --note-sage: var(--pal-green-500);
+  --note-sun: var(--pal-amber-400);
+  --note-coral: var(--pal-coral-500);
+  /* A mark drawn on a plain note colour (the picker's tick). */
+  --color-on-note: var(--pal-ink-950);
+}
+:root[data-theme="scrapbook"] {
+  --note-none: var(--color-border);
+  --note-rose: var(--pal-rose-500);
+  --note-violet: var(--pal-plum-400);
+  --note-cyan: var(--pal-teal-500);
+  --note-sage: var(--pal-sage-500);
+  --note-sun: var(--pal-mustard-500);
+  --note-coral: var(--pal-copper-500);
+  --color-on-note: var(--pal-white);
+}

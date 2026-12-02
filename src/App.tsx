@@ -1,0 +1,239 @@
+import { useCallback, useMemo, useRef, useState } from "react";
+import { useAppTheme } from "./app/theme";
+import { Icon } from "./components/Icon";
+import { Sheet, SheetItem } from "./components/Sheet";
+import { Toast, type ToastData } from "./components/Toast";
+import { BackupError, parseBackup, toBackup } from "./notes/backup";
+import { openBackupFile, saveBackupFile } from "./notes/backupFile";
+import { NoteCard } from "./notes/NoteCard";
+import { NoteEditor } from "./notes/NoteEditor";
+import { allTags, filterNotes } from "./notes/search";
+import { emptyNote, type Note, type NoteKind } from "./notes/types";
+import { useNotes } from "./notes/useNotes";
+
+type Editing = { note: Note; isNew: boolean } | null;
+
+export default function App() {
+  const { theme, toggle } = useAppTheme();
+  const [toast, setToast] = useState<ToastData | null>(null);
+  const toastId = useRef(0);
+  const notify = useCallback((message: string, extra?: Omit<ToastData, "id" | "message">) => {
+    setToast({ id: ++toastId.current, message, ...extra });
+  }, []);
+  const clearToast = useCallback(() => setToast(null), []);
+
+  const { notes, state, save, remove, importNotes } = useNotes(
+    useCallback((m: string) => notify(m, { tone: "error" }), [notify]),
+  );
+
+  const [query, setQuery] = useState("");
+  const [tag, setTag] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Editing>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const tags = useMemo(() => allTags(notes), [notes]);
+  const activeTag = tag !== null && tags.includes(tag) ? tag : null;
+  const shown = useMemo(() => filterNotes(notes, { query, tag: activeTag }), [notes, query, activeTag]);
+  const pinned = shown.filter((n) => n.pinned);
+  const others = shown.filter((n) => !n.pinned);
+
+  const create = (kind: NoteKind) => {
+    const note = emptyNote(kind);
+    if (activeTag) note.tags = [activeTag];
+    setEditing({ note, isNew: true });
+  };
+
+  const onDelete = useCallback(
+    (note: Note) => {
+      const undo = remove(note);
+      notify("Note supprimée", { action: { label: "Annuler", run: undo } });
+    },
+    [remove, notify],
+  );
+  const onDiscard = useCallback((note: Note) => void remove(note), [remove]);
+  const closeEditor = useCallback(() => setEditing(null), []);
+
+  const exportNotes = async () => {
+    try {
+      const day = new Date().toISOString().slice(0, 10);
+      if (await saveBackupFile(`kit-nnote-${day}.json`, toBackup(notes))) {
+        notify(`${notes.length} note${notes.length > 1 ? "s" : ""} sauvegardée${notes.length > 1 ? "s" : ""}`);
+      }
+    } catch (e) {
+      console.error("[backup] export failed", e);
+      notify("La sauvegarde a échoué.", { tone: "error" });
+    }
+  };
+
+  const importFile = async () => {
+    try {
+      const text = await openBackupFile();
+      if (text === null) return;
+      const count = importNotes(parseBackup(text));
+      notify(count === 0 ? "Tout était déjà à jour" : `${count} note${count > 1 ? "s" : ""} restaurée${count > 1 ? "s" : ""}`);
+    } catch (e) {
+      console.error("[backup] import failed", e);
+      notify(e instanceof BackupError ? e.message : "Impossible de lire ce fichier.", { tone: "error" });
+    }
+  };
+
+  const section = (label: string, list: Note[]) => (
+    <section className="mt-4">
+      <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</h2>
+      <div className="columns-2 gap-3 sm:columns-3">
+        {list.map((n) => (
+          <NoteCard key={n.id} note={n} onOpen={() => setEditing({ note: n, isNew: false })} />
+        ))}
+      </div>
+    </section>
+  );
+
+  return (
+    <div className="min-h-full">
+      <header className="glass sticky top-0 z-20 border-x-0 border-t-0 pt-safe">
+        <div className="mx-auto max-w-content px-4 pb-3 pt-2">
+          <div className="flex items-center gap-1">
+            <h1 className="flex-1 font-display text-3xl font-bold">
+              <span className="text-grad">Kit-nNote</span>
+            </h1>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={theme === "neo" ? "Passer au thème papier" : "Passer au thème nuit"}
+              className="icon-btn"
+            >
+              <Icon name={theme === "neo" ? "sun" : "moon"} />
+            </button>
+            <button type="button" onClick={() => setMenuOpen(true)} aria-label="Plus d'options" className="icon-btn">
+              <Icon name="more" />
+            </button>
+          </div>
+
+          <label className="mt-2 flex items-center gap-2 rounded-full border border-border bg-surface px-4">
+            <Icon name="search" size={20} className="shrink-0 text-text-muted" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Rechercher"
+              aria-label="Rechercher dans les notes"
+              enterKeyHint="search"
+              className="min-w-0 flex-1 bg-transparent py-2.5 outline-none placeholder:text-text-muted [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query && (
+              <button type="button" onClick={() => setQuery("")} aria-label="Effacer la recherche" className="-mr-2 icon-btn h-9 w-9">
+                <Icon name="x" size={18} />
+              </button>
+            )}
+          </label>
+
+          {tags.length > 0 && (
+            <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4">
+              {[null, ...tags].map((t) => {
+                const active = t === activeTag;
+                return (
+                  <button
+                    key={t ?? "__all"}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setTag(t)}
+                    className={`chip shrink-0 transition-colors ${
+                      active ? "border-transparent bg-primary font-semibold text-primary-foreground" : "text-text-muted"
+                    }`}
+                  >
+                    {t === null ? "Toutes" : `#${t}`}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-content px-3 pb-36">
+        {state === "loading" && <p className="mt-16 text-center text-text-muted">Chargement…</p>}
+
+        {state === "error" && (
+          <p className="mt-16 px-6 text-center text-danger">
+            Les notes n'ont pas pu être ouvertes. Ferme l'app et relance-la.
+          </p>
+        )}
+
+        {state === "ready" && notes.length === 0 && (
+          <div className="mt-20 flex flex-col items-center px-8 text-center">
+            <p className="font-script text-4xl text-primary">Une page blanche…</p>
+            <p className="mt-3 text-text-muted">Touche le + pour écrire ta première note.</p>
+          </div>
+        )}
+
+        {state === "ready" && notes.length > 0 && shown.length === 0 && (
+          <p className="mt-16 text-center text-text-muted">Aucune note ne correspond.</p>
+        )}
+
+        {pinned.length > 0 && section("Épinglées", pinned)}
+        {others.length > 0 && section(pinned.length > 0 ? "Autres" : "Notes", others)}
+      </main>
+
+      {state === "ready" && (
+        <div className="fixed bottom-0 right-0 z-20 flex flex-col items-center gap-3 p-5 pb-safe">
+          <button
+            type="button"
+            onClick={() => create("checklist")}
+            aria-label="Nouvelle liste à cocher"
+            className="card grid h-12 w-12 place-items-center rounded-full text-accent active:scale-95"
+          >
+            <Icon name="list" />
+          </button>
+          <button
+            type="button"
+            onClick={() => create("text")}
+            aria-label="Nouvelle note"
+            className="btn-brand mb-5 grid h-16 w-16 place-items-center rounded-full active:scale-95"
+          >
+            <Icon name="plus" size={30} strokeWidth={2.5} />
+          </button>
+        </div>
+      )}
+
+      {editing && (
+        <NoteEditor
+          key={editing.note.id}
+          initial={editing.note}
+          isNew={editing.isNew}
+          knownTags={tags}
+          onSave={save}
+          onDelete={onDelete}
+          onDiscard={onDiscard}
+          onClose={closeEditor}
+        />
+      )}
+
+      <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} title="Sauvegarde">
+        {(close) => (
+          <>
+            <SheetItem
+              icon={<Icon name="download" />}
+              label="Exporter mes notes"
+              hint="Un fichier à garder en lieu sûr"
+              onClick={() => {
+                close();
+                void exportNotes();
+              }}
+            />
+            <SheetItem
+              icon={<Icon name="upload" />}
+              label="Restaurer une sauvegarde"
+              hint="Ajoute les notes du fichier, sans rien effacer"
+              onClick={() => {
+                close();
+                void importFile();
+              }}
+            />
+          </>
+        )}
+      </Sheet>
+
+      <Toast toast={toast} onDone={clearToast} />
+    </div>
+  );
+}

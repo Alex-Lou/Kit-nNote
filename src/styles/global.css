@@ -1,0 +1,107 @@
+@import "./tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--app-bg);
+    background-attachment: fixed;
+    @apply text-text font-sans antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  /* Phone keyboards zoom into inputs under 16px: keep them at 16px. */
+  input,
+  textarea {
+    font-size: 16px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-token border border-border bg-surface shadow-card;
+  }
+  .glass {
+    background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--color-border);
+  }
+  .btn-brand {
+    background-image: var(--grad);
+    @apply font-semibold text-primary-foreground shadow-glow;
+  }
+  .chip {
+    @apply rounded-full border border-border bg-surface px-3 py-1 text-sm;
+  }
+  .icon-btn {
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-full text-text-muted transition-colors active:scale-95;
+  }
+  .icon-btn:hover {
+    @apply bg-surface-2 text-text;
+  }
+
+  /* A note's colour: set --note on the element (style or .note-<name>). */
+  .note-tinted {
+    background-color: color-mix(in srgb, var(--note) var(--note-tint), var(--color-surface));
+    border-color: color-mix(in srgb, var(--note) 45%, var(--color-border));
+  }
+}
+
+@layer utilities {
+  .text-grad {
+    background-image: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .pt-safe {
+    padding-top: var(--safe-top);
+  }
+  .pb-safe {
+    padding-bottom: var(--safe-bottom);
+  }
+}
+
+/* Small entrance for sheets and toasts; turned off for people who ask for
+   less motion. */
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.anim-rise {
+  animation: rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.anim-fade {
+  animation: fade 0.18s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise,
+  .anim-fade {
+    animation: none;
+  }
+}
