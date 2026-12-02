@@ -7,3 +7,5 @@ src-tauri/gen/
 *.keystore
 keystore.properties
 .env
+# Copied from src/assets/cat at deploy (see .github/workflows/landing.yml).
+landing/assets/cat/

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { copyText } from "../app/clipboard";
 import { useBackClose } from "../app/useBackClose";
 import { Paw } from "../components/CatArt";
 import { Icon } from "../components/Icon";
+import type { ToastData } from "../components/Toast";
 import { ChecklistEditor } from "./ChecklistEditor";
 import { ColorPicker } from "./ColorPicker";
 import { TagEditor } from "./TagEditor";
-import { convertKind, isBlank, type Note } from "./types";
+import { convertKind, isBlank, noteToText, type Note } from "./types";
 
 const SAVE_DELAY_MS = 400;
 
@@ -36,6 +38,7 @@ export function NoteEditor({
   onDelete,
   onDiscard,
   onClose,
+  notify,
 }: {
   initial: Note;
   isNew: boolean;
@@ -46,6 +49,7 @@ export function NoteEditor({
   /** The note was emptied: drop it without a message. */
   onDiscard: (note: Note) => void;
   onClose: () => void;
+  notify: (message: string, extra?: Omit<ToastData, "id" | "message">) => void;
 }) {
   const [draft, setDraft] = useState(initial);
   const [showColors, setShowColors] = useState(false);
@@ -95,6 +99,16 @@ export function NoteEditor({
     }
     onClose();
   });
+
+  const copy = async () => {
+    try {
+      await copyText(noteToText(draftRef.current));
+      notify("Note copiée");
+    } catch (e) {
+      console.error("[editor] copy failed", e);
+      notify("Impossible de copier.", { tone: "error" });
+    }
+  };
 
   const remove = () => {
     deleted.current = true;
@@ -159,6 +173,15 @@ export function NoteEditor({
           >
             <Paw size={22} />
           </button>
+          <button
+            type="button"
+            onClick={() => void copy()}
+            disabled={isBlank(draft)}
+            aria-label="Copier le texte"
+            className="icon-btn disabled:opacity-40"
+          >
+            <Icon name="copy" />
+          </button>
           <button type="button" onClick={remove} aria-label="Supprimer la note" className="icon-btn hover:text-danger">
             <Icon name="trash" />
           </button>
@@ -194,7 +217,11 @@ export function NoteEditor({
                 className="min-h-[40vh] w-full resize-none bg-transparent leading-relaxed outline-none placeholder:text-text-muted"
               />
             ) : (
-              <ChecklistEditor items={draft.items} onChange={(items) => change({ items })} />
+              <ChecklistEditor
+                items={draft.items}
+                onChange={(items) => change({ items })}
+                onUndoable={(message, undo) => notify(message, { action: { label: "Annuler", run: undo } })}
+              />
             )}
           </div>
 

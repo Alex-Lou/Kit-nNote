@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Only what the notes need: the local database and the backup file picker.",
+  "description": "Only what the notes need: the local database, the backup file picker, copying a note, and opening the update download.",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -10,6 +10,11 @@
     "dialog:allow-save",
     "dialog:allow-open",
     "fs:allow-read-text-file",
-    "fs:allow-write-text-file"
+    "fs:allow-write-text-file",
+    "clipboard-manager:allow-write-text",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://github.com/Alex-Lou/Kit-nNote/*" }]
+    }
   ]
 }

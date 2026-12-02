@@ -1,0 +1,157 @@
+/* Kit-nNote landing — the app's "Nuit" (neo) theme, same palette and fonts.
+   Tokens first, then everything reads from them. */
+
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; font-display: swap; src: url("assets/fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Caveat"; font-weight: 700; font-display: swap; src: url("assets/fonts/caveat-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  --pal-night-950: #0d0b1a;
+  --pal-night-850: #171334;
+  --pal-night-820: #1d1745;
+  --pal-night-760: #2a2263;
+  --pal-night-700: #3a3080;
+  --pal-lilac-50: #ecebff;
+  --pal-lilac-400: #9a94c8;
+  --pal-ink-950: #12071a;
+  --pal-pink-500: #ff3d9a;
+  --pal-purple-500: #a855f7;
+  --pal-cyan-400: #22d3ee;
+
+  --color-bg: var(--pal-night-950);
+  --color-surface: var(--pal-night-850);
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-text: var(--pal-lilac-50);
+  --color-text-muted: var(--pal-lilac-400);
+  --color-primary: var(--pal-pink-500);
+  --color-primary-foreground: var(--pal-ink-950);
+  --color-accent: var(--pal-cyan-400);
+  --grad: linear-gradient(135deg, var(--pal-pink-500) 0%, var(--pal-purple-500) 52%, var(--pal-cyan-400) 100%);
+  --glow: 0 10px 34px -6px rgba(255, 61, 154, 0.55);
+
+  /* Read by the cat drawing (same names as in the app). */
+  --illu-g1: var(--pal-pink-500);
+  --illu-g2: var(--pal-purple-500);
+  --illu-g3: var(--pal-cyan-400);
+  --illu-paper: var(--pal-night-820);
+  --illu-paper-hi: var(--pal-night-760);
+  --illu-paper-edge: rgba(255, 255, 255, 0.12);
+  --illu-paper-fold: var(--pal-night-700);
+  --illu-rule: rgba(255, 255, 255, 0.09);
+  --illu-margin: var(--pal-pink-500);
+
+  --radius: 18px;
+  --wrap: 68rem;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font: 400 17px/1.6 "Inter", system-ui, sans-serif;
+  color: var(--color-text);
+  background:
+    radial-gradient(70vw 70vw at 6% -14%, rgba(168, 85, 247, 0.3), transparent 60%),
+    radial-gradient(60vw 60vw at 110% 6%, rgba(34, 211, 238, 0.17), transparent 60%),
+    radial-gradient(60vw 60vw at 50% 110%, rgba(255, 61, 154, 0.16), transparent 60%),
+    var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 6px; }
+
+.wrap { width: min(var(--wrap), 100% - 32px); margin-inline: auto; }
+.grad { background-image: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.1em; }
+
+/* Nav */
+.nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 20px "Space Grotesk", sans-serif; }
+.brand img { border-radius: 10px; }
+.nav-dl { text-decoration: none; font-weight: 600; font-size: 15px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-surface) 70%, transparent); }
+
+/* Hero */
+.hero { text-align: center; padding: 8px 0 24px; }
+.hero-cat { width: min(340px, 82vw); aspect-ratio: 280 / 196; margin: 0 auto -6px; }
+.hero-cat svg { width: 100%; height: 100%; overflow: visible; }
+h1 { margin: 0; font: 700 clamp(40px, 8vw, 68px)/1.05 "Space Grotesk", sans-serif; letter-spacing: -0.02em; }
+.lead { max-width: 34rem; margin: 18px auto 0; color: var(--color-text-muted); font-size: clamp(17px, 2.4vw, 20px); }
+.cta { margin-top: 30px; scroll-margin-top: 80px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 15px 28px; border-radius: 999px; text-decoration: none;
+  font: 600 18px "Inter", sans-serif;
+  color: var(--color-primary-foreground); background-image: var(--grad); box-shadow: var(--glow);
+  transition: transform 0.15s ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn-ghost { color: var(--color-text); background: var(--color-surface); box-shadow: none; border: 1px solid var(--color-border); font-size: 16px; padding: 12px 22px; }
+.cta-sub { margin: 10px 0 0; font-size: 14px; color: var(--color-text-muted); }
+
+/* Screenshots */
+.shots { display: flex; justify-content: center; align-items: flex-start; gap: clamp(12px, 3vw, 36px); padding: 40px 16px 24px; overflow: hidden; }
+.phone {
+  margin: 0; flex: 0 1 260px; min-width: 0;
+  border-radius: 34px; padding: 8px; background: #05040b;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+}
+.phone img { border-radius: 27px; width: 100%; }
+.tilt-l { transform: rotate(-5deg) translateY(36px); }
+.tilt-r { transform: rotate(5deg) translateY(36px); }
+@media (max-width: 640px) {
+  .shots { gap: 0; padding-top: 24px; }
+  .phone { flex-basis: 46%; }
+  .tilt-l, .tilt-r { display: none; }
+  .phone:not(.tilt-l):not(.tilt-r) { flex-basis: 70%; }
+}
+
+/* Sections */
+h2 { font: 700 clamp(28px, 4.5vw, 40px)/1.15 "Space Grotesk", sans-serif; margin: 0 0 22px; letter-spacing: -0.01em; }
+.features { padding: 64px 0 24px; }
+.features ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 900px) { .features ul { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .features ul { grid-template-columns: 1fr; } }
+.features li { padding: 22px; border-radius: var(--radius); background: color-mix(in srgb, var(--color-surface) 80%, transparent); border: 1px solid var(--color-border); }
+.features h3 { margin: 0 0 6px; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.features h3::before {
+  content: ""; width: 18px; height: 18px; flex: none; background: var(--color-primary);
+  -webkit-mask: url("assets/cat/paw.svg") center / contain no-repeat; mask: url("assets/cat/paw.svg") center / contain no-repeat;
+}
+.features p { margin: 0; color: var(--color-text-muted); font-size: 16px; }
+
+.private { margin-top: 48px; padding: clamp(24px, 4vw, 40px); border-radius: 26px; border: 1px solid var(--color-border);
+  background: linear-gradient(135deg, rgba(255, 61, 154, 0.1), rgba(168, 85, 247, 0.08) 50%, rgba(34, 211, 238, 0.08)); }
+.private h2 { margin-bottom: 12px; }
+.private p { margin: 0; max-width: 44rem; color: var(--color-text-muted); }
+
+.install { padding: 64px 0 24px; }
+.install ol { margin: 0 0 28px; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 14px; max-width: 46rem; }
+.install li { counter-increment: step; position: relative; padding: 4px 0 4px 52px; color: var(--color-text-muted); }
+.install li strong { color: var(--color-text); }
+.install li::before {
+  content: counter(step); position: absolute; left: 0; top: 0;
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 18px "Space Grotesk", sans-serif; color: var(--color-primary-foreground); background-image: var(--grad);
+}
+
+.foot { padding: 48px 0 40px; text-align: center; color: var(--color-text-muted); font-size: 15px; }
+.foot p { margin: 4px 0; }
+.foot p:first-child { font: 700 24px "Caveat", cursive; color: var(--color-primary); }
+
+/* The cat breathes, its ear twitches, the z's rise (as in the app). */
+.hero-cat .cat-breath, .hero-cat .cat-ear, .hero-cat .cat-z { transform-box: fill-box; }
+.hero-cat .cat-breath { transform-origin: 50% 100%; animation: breath 4.2s ease-in-out infinite; }
+.hero-cat .cat-ear { transform-origin: 80% 100%; animation: ear 9s ease-in-out infinite; }
+.hero-cat .cat-z { animation: zz 4.2s ease-in-out infinite; }
+.hero-cat .cat-z:nth-of-type(2) { animation-delay: 0.5s; }
+.hero-cat .cat-z:nth-of-type(3) { animation-delay: 1s; }
+@keyframes breath { 50% { transform: scale(1.008, 1.025); } }
+@keyframes ear { 0%, 86%, 100% { transform: rotate(0); } 89% { transform: rotate(-9deg); } 92% { transform: rotate(3deg); } 95% { transform: rotate(-5deg); } }
+@keyframes zz { 0%, 100% { transform: translateY(0); opacity: 0.35; } 50% { transform: translateY(-5px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-cat * { animation: none !important; }
+}

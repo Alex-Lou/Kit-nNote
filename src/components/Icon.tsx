@@ -17,7 +17,8 @@ export type IconName =
   | "tag"
   | "download"
   | "upload"
-  | "more";
+  | "more"
+  | "copy";
 
 const PATHS: Record<IconName, JSX.Element> = {
   plus: <path d="M12 5v14M5 12h14" />,
@@ -72,6 +73,12 @@ const PATHS: Record<IconName, JSX.Element> = {
     </>
   ),
   more: <path d="M12 5h.01M12 12h.01M12 19h.01" strokeWidth={3} />,
+  copy: (
+    <>
+      <rect x="8" y="8" width="12" height="12" rx="2.5" />
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+    </>
+  ),
 };
 
 export function Icon({

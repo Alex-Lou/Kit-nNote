@@ -74,3 +74,16 @@ export function convertKind(note: Note, kind: NoteKind): Note {
 export function normalizeTag(raw: string): string {
   return raw.trim().replace(/^#+/, "").trim().toLowerCase();
 }
+
+/** A note as plain text, to paste in a message: the title, then the text
+ *  or the list in the order shown (☐ to do, then ☑ done). Tags are left out. */
+export function noteToText(note: Note): string {
+  const content =
+    note.kind === "checklist"
+      ? [...note.items.filter((i) => !i.done), ...note.items.filter((i) => i.done)] // as shown: to do first
+          .filter((i) => i.text.trim())
+          .map((i) => `${i.done ? "☑" : "☐"} ${i.text.trim()}`)
+          .join("\n")
+      : note.body.trim();
+  return [note.title.trim(), content].filter(Boolean).join("\n\n");
+}

@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppTheme } from "./app/theme";
+import { isUpdateAvailable, openUpdate } from "./app/update";
 import { CatFabArt, SleepingCat } from "./components/CatArt";
 import { Icon } from "./components/Icon";
 import { Sheet, SheetItem } from "./components/Sheet";
@@ -31,6 +32,26 @@ export default function App() {
   const [tag, setTag] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [updateReady, setUpdateReady] = useState(false);
+
+  // Once per launch, quietly: is a newer APK out?
+  useEffect(() => {
+    let alive = true;
+    void isUpdateAvailable().then((yes) => alive && setUpdateReady(yes));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const startUpdate = async () => {
+    try {
+      await openUpdate();
+      notify("Téléchargement lancé : ouvre le fichier pour installer");
+    } catch (e) {
+      console.error("[update] open failed", e);
+      notify("Impossible d'ouvrir le téléchargement.", { tone: "error" });
+    }
+  };
 
   const tags = useMemo(() => allTags(notes), [notes]);
   const activeTag = tag !== null && tags.includes(tag) ? tag : null;
@@ -128,6 +149,17 @@ export default function App() {
             )}
           </label>
 
+          {updateReady && (
+            <button
+              type="button"
+              onClick={() => void startUpdate()}
+              className="anim-fade mt-3 flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-primary active:scale-95"
+            >
+              <Icon name="download" size={14} strokeWidth={2.5} />
+              Nouvelle version disponible
+            </button>
+          )}
+
           {tags.length > 0 && (
             <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4">
               {[null, ...tags].map((t) => {
@@ -207,6 +239,7 @@ export default function App() {
           onDelete={onDelete}
           onDiscard={onDiscard}
           onClose={closeEditor}
+          notify={notify}
         />
       )}
 

@@ -7,7 +7,10 @@ pas de compte, pas de serveur, rien ne quitte l'appareil.
 - **Recherche** dans tout (sans souci des accents : « ete » trouve « Été »)
 - **Couleurs**, **étiquettes** (#maison, #nous…), notes **épinglées**
 - Sauvegarde automatique, suppression avec **Annuler**
+- Listes : **Tout décocher** / **Retirer** les cochées (avec Annuler)
+- **Copier** une note en texte propre, pour l'envoyer dans un message
 - **Export / restauration** dans un fichier JSON (Téléchargements, Drive…)
+- Pastille **Nouvelle version disponible** quand un APK plus récent sort
 - Deux thèmes, repris de MemoCat : **Neo** (nuit) et **Scrapbook** (papier)
 
 ## Stack
@@ -20,7 +23,8 @@ dans le dossier privé de l'app (`tauri-plugin-sql`).
 src/styles/tokens.css   design tokens (palettes MemoCat) — source de vérité du style
 src/notes/              modèle, recherche, sauvegarde, stockage, écrans
 src-tauri/              noyau Rust + migrations SQL (migrations/ : ajout seulement)
-.github/workflows/      build + signature de l'APK
+landing/                page de présentation (GitHub Pages)
+.github/workflows/      android.yml : APK signé · landing.yml : la page
 ```
 
 ## Développer
@@ -38,8 +42,20 @@ essayer le design. L'app installée utilise toujours SQLite.
 ## Obtenir l'APK
 
 Chaque push lance `.github/workflows/android.yml` : il construit l'APK arm64,
-le signe, et le publie en **pré-release** sur GitHub (onglet *Releases*). On
-l'ouvre depuis le téléphone et on l'installe.
+le signe, et le publie sur GitHub (onglet *Releases*). Depuis la branche par
+défaut, c'est la **dernière release** : le lien
+
+    https://github.com/Alex-Lou/Kit-nNote/releases/latest/download/Kit-nNote.apk
+
+donne toujours le dernier APK (c'est celui de la landing). Depuis une autre
+branche, c'est une pré-release de test.
+
+Le numéro du run est le **numéro de build** : il est inscrit dans l'app
+(`VITE_BUILD`) et sert de `versionCode` Android. Au lancement, l'app lit la
+dernière release ; si son numéro est plus grand, la pastille « Nouvelle
+version disponible » ouvre le téléchargement, et Android propose d'installer
+par-dessus (les notes restent). C'est le seul appel réseau de l'app ; un
+build local (sans `VITE_BUILD`) ne vérifie rien.
 
 ### Clé de signature (à faire une seule fois)
 
@@ -58,6 +74,17 @@ de construire sans elle.
    - `ANDROID_KEY_ALIAS` : `kitnnote`
 3. **Garder `kit-nnote.jks` et son mot de passe en lieu sûr** (hors du repo).
    Perdre la clé, c'est devoir désinstaller l'app (exporter les notes avant).
+
+## Landing
+
+`landing/` est une page statique (HTML + CSS, sans build), publiée par
+`.github/workflows/landing.yml` sur GitHub Pages. Les dessins du chat viennent
+de l'app (`src/assets/cat/`), copiés au déploiement.
+
+- Une fois : *Settings → Pages → Source : GitHub Actions* (le repo doit être
+  public, ou sur une offre GitHub qui permet Pages en privé).
+- Aperçu local : `cp src/assets/cat/*.svg landing/assets/cat/` puis
+  `python3 -m http.server -d landing`.
 
 ## Données
 
