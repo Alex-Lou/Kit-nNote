@@ -72,15 +72,11 @@ body::before {
   animation-delay: 1s;
 }
 
-/* ➕ The "+" button: one ear twitches now and then. */
+/* ➕ The "+" button: still (an animated part inside its glow would make
+   the browser redraw it every frame). */
 .cat-fab {
   width: 5.75rem;
   height: 5.75rem;
-}
-.cat-fab .fab-ear {
-  transform-box: fill-box;
-  transform-origin: 100% 100%;
-  animation: cat-ear 11s ease-in-out 2s infinite;
 }
 
 /* ✔ A ticked box: the paw lands with a small bounce. */
@@ -95,22 +91,6 @@ body::before {
   }
   50% {
     transform: translateY(-3px);
-  }
-}
-@keyframes cat-ear {
-  0%,
-  86%,
-  100% {
-    transform: rotate(0);
-  }
-  89% {
-    transform: rotate(-9deg);
-  }
-  92% {
-    transform: rotate(3deg);
-  }
-  95% {
-    transform: rotate(-5deg);
   }
 }
 @keyframes cat-z {
@@ -133,7 +113,6 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .sleeping-cat img,
   .sleeping-cat .cat-z,
-  .cat-fab .fab-ear,
   .paw-pop {
     animation: none;
   }
