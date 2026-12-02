@@ -1,0 +1,9 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+# Signing material: never committed, lives in GitHub secrets.
+*.jks
+*.keystore
+keystore.properties
+.env

@@ -1,0 +1,109 @@
+name: Android APK
+
+# Builds a signed arm64 APK on every push and publishes it as a GitHub
+# pre-release, so it can be installed straight from the phone.
+#
+# Always signed with the same key (repository secrets): Android then
+# accepts each new APK as an update of the installed app, and the notes
+# are kept. A build without the key fails instead of producing an APK
+# that would force an uninstall (and lose the notes).
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the signing secrets
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$STORE_PASS" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "::error::Signing secrets missing (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS). See README."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      # gen/android is not committed: generate it fresh.
+      - name: Generate the Android project
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          npx tauri android init --ci
+
+      - name: Build APK (arm64)
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          npx tauri android build --apk --target aarch64 --ci
+
+      - name: Sign APK
+        id: apk
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          apks=$(find src-tauri/gen/android/app/build/outputs/apk -name '*release*.apk')
+          echo "$apks"
+          test "$(echo "$apks" | wc -l)" -eq 1 || { echo "::error::expected exactly one release APK"; exit 1; }
+          # Without the Rust library the app crashes on launch: never publish that.
+          unzip -l "$apks" | grep -q 'lib/arm64-v8a/libknote_lib.so' || { echo "::error::APK has no libknote_lib.so"; exit 1; }
+
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          "$tools/zipalign" -f -p 4 "$apks" "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign \
+            --ks "$RUNNER_TEMP/release.jks" --ks-pass env:STORE_PASS \
+            --ks-key-alias "$KEY_ALIAS" --key-pass env:STORE_PASS \
+            --out Kit-nNote.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" verify --print-certs Kit-nNote.apk
+          rm -f "$RUNNER_TEMP/release.jks"
+
+          version=$(node -p "require('./package.json').version")
+          echo "tag=v${version}-build.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.apk.outputs.tag }}
+          name: Kit-nNote ${{ steps.apk.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          files: Kit-nNote.apk
+          body: |
+            Build de test depuis `${{ github.ref_name }}` @ `${{ github.sha }}`.
+            arm64 (tous les téléphones récents). Installe par-dessus la version
+            existante : les notes sont conservées.
