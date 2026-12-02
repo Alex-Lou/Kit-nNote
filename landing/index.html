@@ -23,8 +23,11 @@
 
     <main id="top">
       <section class="hero wrap">
-        <!-- The app's own drawing (src/assets/cat/), copied here at deploy. -->
-        <div class="hero-cat" data-svg="assets/cat/sleeping-cat.svg" role="img" aria-label="Un chat endormi sur une feuille"></div>
+        <!-- The app's own picture (src/assets/cat/), copied here at deploy. -->
+        <div class="hero-cat" role="img" aria-label="Un chat endormi sur une feuille">
+          <img src="assets/cat/sleeping-cat-neo.webp" alt="" width="840" height="588" />
+          <span class="z" aria-hidden="true">z</span><span class="z" aria-hidden="true">z</span><span class="z" aria-hidden="true">z</span>
+        </div>
         <h1>Un petit carnet<br /><span class="grad">pour deux.</span></h1>
         <p class="lead">
           Des notes et des listes toutes simples, rangées sur ton téléphone.
@@ -108,14 +111,5 @@
       <p><a href="https://github.com/Alex-Lou/Kit-nNote">Code source</a></p>
     </footer>
 
-    <script>
-      // Inline the drawing so its colours follow this page's tokens.
-      document.querySelectorAll("[data-svg]").forEach(function (el) {
-        fetch(el.getAttribute("data-svg"))
-          .then(function (r) { return r.ok ? r.text() : ""; })
-          .then(function (svg) { el.innerHTML = svg; })
-          .catch(function () {});
-      });
-    </script>
   </body>
 </html>

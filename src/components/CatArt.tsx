@@ -1,11 +1,15 @@
 import fabArt from "../assets/cat/fab.svg?raw";
 import pawArt from "../assets/cat/paw.svg?raw";
-import sleepingCatArt from "../assets/cat/sleeping-cat.svg?raw";
+import sleepingNeo from "../assets/cat/sleeping-cat-neo.webp";
+import sleepingPaper from "../assets/cat/sleeping-cat-paper.webp";
+import { useAppTheme } from "../app/theme";
 
-// The cat illustrations, kept as plain SVG files in assets/cat/ (drawn for
-// this app, in the spirit of MemoCat's companions). They are inlined so their
-// colours follow the theme tokens and their parts can be animated
-// (styles/cat.css). The markup is our own static files, never user content.
+// The cat illustrations (drawn for this app, in the spirit of MemoCat's
+// companions). Small ones are inlined SVG so their colours follow the theme
+// tokens; the markup is our own static files, never user content. The big
+// sleeping cat is a picture per theme (rendered from sleeping-cat.svg), so its
+// animation only moves layers and never redraws its soft shadows (smooth on
+// phones).
 
 function Art({ svg, className = "", size }: { svg: string; className?: string; size?: number }) {
   return (
@@ -17,9 +21,17 @@ function Art({ svg, className = "", size }: { svg: string; className?: string; s
   );
 }
 
-/** The empty-list mascot: a cat asleep on a sheet of paper. */
+/** The empty-list mascot: a cat asleep on a sheet of paper, z's rising. */
 export function SleepingCat({ className = "" }: { className?: string }) {
-  return <Art svg={sleepingCatArt} className={`sleeping-cat ${className}`} />;
+  const { theme } = useAppTheme();
+  return (
+    <span className={`sleeping-cat ${className}`} role="img" aria-label="Un chat endormi sur une feuille">
+      <img src={theme === "scrapbook" ? sleepingPaper : sleepingNeo} alt="" width={840} height={588} draggable={false} />
+      <span className="cat-z" aria-hidden="true">z</span>
+      <span className="cat-z" aria-hidden="true">z</span>
+      <span className="cat-z" aria-hidden="true">z</span>
+    </span>
+  );
 }
 
 /** The "+" button's face: a gradient cat head (the "+" is drawn in). */

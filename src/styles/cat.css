@@ -28,28 +28,47 @@ body::before {
   mask: url("../assets/cat/trail.svg") 0 0 / 300px 300px repeat;
 }
 
-/* 😴 Sleeping cat: it breathes, an ear twitches now and then, the z's rise. */
-.sleeping-cat .cat-breath,
-.sleeping-cat .cat-ear,
-.sleeping-cat .cat-z {
-  transform-box: fill-box;
+/* 😴 Sleeping cat: a picture that rises gently as it breathes, and three z's
+   that float up. Only transform and opacity move: the phone shifts layers,
+   nothing is redrawn, so it stays smooth. Positions are in % of the picture. */
+.sleeping-cat {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  /* z sizes follow the picture's own width (cqw), not the screen's. */
+  container-type: inline-size;
 }
-.sleeping-cat .cat-breath {
-  transform-origin: 50% 100%;
+.sleeping-cat img {
+  display: block;
+  width: 100%;
+  height: auto;
+  will-change: transform;
   animation: cat-breath 4.2s ease-in-out infinite;
 }
-.sleeping-cat .cat-ear {
-  transform-origin: 80% 100%;
-  animation: cat-ear 9s ease-in-out infinite;
-}
 .sleeping-cat .cat-z {
-  transform-origin: 50% 50%;
+  position: absolute;
+  font-family: var(--font-script);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-primary);
+  will-change: transform, opacity;
   animation: cat-z 4.2s ease-in-out infinite;
 }
+.sleeping-cat .cat-z:nth-of-type(1) {
+  left: 54%;
+  top: 22%;
+  font-size: 6cqw;
+}
 .sleeping-cat .cat-z:nth-of-type(2) {
+  left: 59%;
+  top: 10%;
+  font-size: 8.2cqw;
   animation-delay: 0.5s;
 }
 .sleeping-cat .cat-z:nth-of-type(3) {
+  left: 65.7%;
+  top: -2.5%;
+  font-size: 10.7cqw;
   animation-delay: 1s;
 }
 
@@ -72,10 +91,10 @@ body::before {
 @keyframes cat-breath {
   0%,
   100% {
-    transform: scale(1, 1);
+    transform: translateY(0);
   }
   50% {
-    transform: scale(1.008, 1.025);
+    transform: translateY(-3px);
   }
 }
 @keyframes cat-ear {
@@ -112,8 +131,7 @@ body::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sleeping-cat .cat-breath,
-  .sleeping-cat .cat-ear,
+  .sleeping-cat img,
   .sleeping-cat .cat-z,
   .cat-fab .fab-ear,
   .paw-pop {
