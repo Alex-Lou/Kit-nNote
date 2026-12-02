@@ -1,0 +1,45 @@
+name: Landing
+
+# Publishes landing/ to GitHub Pages. The cat drawings come from the app
+# (src/assets/cat/), copied in here so there is a single source.
+# One-time setup: Settings → Pages → Source: "GitHub Actions".
+on:
+  push:
+    branches: [ccr-81b67c6e-uiuo9r, main]
+    paths:
+      - 'landing/**'
+      - 'src/assets/cat/**'
+      - '.github/workflows/landing.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Add the app's drawings
+        run: |
+          mkdir -p landing/assets/cat
+          cp src/assets/cat/*.svg landing/assets/cat/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: landing
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

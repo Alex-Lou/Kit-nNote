@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BackupError, mergeNotes, parseBackup, toBackup } from "./backup";
 import { allTags, filterNotes } from "./search";
-import { convertKind, emptyNote, isBlank, normalizeTag, type Note } from "./types";
+import { convertKind, emptyNote, isBlank, normalizeTag, noteToText, type Note } from "./types";
 
 const note = (patch: Partial<Note>): Note => ({ ...emptyNote("text", 1000), ...patch });
 
@@ -86,5 +86,24 @@ describe("backup", () => {
     const { merged, changed } = mergeNotes(current, incoming);
     expect(changed.map((n) => n.id)).toEqual(["c"]);
     expect(merged.map((n) => `${n.id}:${n.title}`).sort()).toEqual(["a:new", "b:mine", "c:theirs"]);
+  });
+});
+
+describe("noteToText", () => {
+  it("gives the title then the text", () => {
+    expect(noteToText(note({ title: " Idées ", body: "Pique-nique\n" }))).toBe("Idées\n\nPique-nique");
+    expect(noteToText(note({ body: "Juste du texte" }))).toBe("Juste du texte");
+  });
+  it("writes a checklist as shown (to do, then done), skipping empty items", () => {
+    const l = note({
+      kind: "checklist",
+      title: "Courses",
+      items: [
+        { id: "3", text: "Pain", done: true },
+        { id: "1", text: "Lait", done: false },
+        { id: "2", text: " ", done: false },
+      ],
+    });
+    expect(noteToText(l)).toBe("Courses\n\n☐ Lait\n☑ Pain");
   });
 });

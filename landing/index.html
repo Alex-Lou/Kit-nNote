@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Kit-nNote · un petit carnet pour deux</title>
+    <meta name="description" content="Des notes et des listes toutes simples, rangées sur ton téléphone Android. Pas de compte, pas de pub, pas d'abonnement." />
+    <meta name="theme-color" content="#0d0b1a" />
+    <meta property="og:title" content="Kit-nNote · un petit carnet pour deux" />
+    <meta property="og:description" content="Des notes et des listes toutes simples, rangées sur ton téléphone." />
+    <meta property="og:image" content="assets/icon.png" />
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="nav wrap">
+      <a class="brand" href="#top" aria-label="Kit-nNote, accueil">
+        <img src="assets/icon.png" alt="" width="36" height="36" />
+        <span>Kit-nNote</span>
+      </a>
+      <a class="nav-dl" href="#telecharger">Télécharger</a>
+    </header>
+
+    <main id="top">
+      <section class="hero wrap">
+        <!-- The app's own drawing (src/assets/cat/), copied here at deploy. -->
+        <div class="hero-cat" data-svg="assets/cat/sleeping-cat.svg" role="img" aria-label="Un chat endormi sur une feuille"></div>
+        <h1>Un petit carnet<br /><span class="grad">pour deux.</span></h1>
+        <p class="lead">
+          Des notes et des listes toutes simples, rangées sur ton téléphone.
+          Pas de compte, pas de pub, pas d'abonnement.
+        </p>
+        <div class="cta" id="telecharger">
+          <a class="btn" href="https://github.com/Alex-Lou/Kit-nNote/releases/latest/download/Kit-nNote.apk">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            Télécharger l'APK
+          </a>
+          <p class="cta-sub">Android · gratuit · dernière version</p>
+        </div>
+      </section>
+
+      <section class="shots" aria-label="Captures de l'application">
+        <figure class="phone tilt-l">
+          <img src="assets/list-scrap.webp" alt="La liste des notes, en thème Papier" width="540" height="1099" loading="lazy" />
+        </figure>
+        <figure class="phone">
+          <img src="assets/list-neo.webp" alt="La liste des notes, en thème Nuit : courses, idées, films, valise" width="540" height="1099" />
+        </figure>
+        <figure class="phone tilt-r">
+          <img src="assets/checklist-neo.webp" alt="Une liste de courses avec des éléments cochés" width="540" height="1099" loading="lazy" />
+        </figure>
+      </section>
+
+      <section class="wrap features" aria-labelledby="features-title">
+        <h2 id="features-title">Juste ce qu'il faut</h2>
+        <ul>
+          <li>
+            <h3>Notes et listes à cocher</h3>
+            <p>Les courses, la valise, les idées du week-end. Une liste se décoche d'un geste pour resservir.</p>
+          </li>
+          <li>
+            <h3>Retrouver en un instant</h3>
+            <p>La recherche fouille tout, même sans les accents : « ete » trouve « Été ».</p>
+          </li>
+          <li>
+            <h3>Couleurs et étiquettes</h3>
+            <p>#maison, #nous, #voyage… On filtre d'un tap, on épingle l'important en haut.</p>
+          </li>
+          <li>
+            <h3>Rien ne se perd</h3>
+            <p>Tout s'enregistre tout seul. Une note supprimée par erreur ? « Annuler ».</p>
+          </li>
+          <li>
+            <h3>Copier, coller, envoyer</h3>
+            <p>Une note se copie en texte propre, prête à partir dans un message.</p>
+          </li>
+          <li>
+            <h3>Nuit ou papier</h3>
+            <p>Deux ambiances, sombre et néon ou douce et crème. Et un chat qui dort.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="wrap private" aria-labelledby="private-title">
+        <h2 id="private-title">Tes notes restent chez toi</h2>
+        <p>
+          Elles sont rangées dans le téléphone, nulle part ailleurs. L'app ne se
+          connecte à Internet que pour une chose : regarder s'il existe une
+          nouvelle version. Pour les garder au chaud, le menu propose d'exporter
+          toutes les notes dans un fichier (et de les restaurer).
+        </p>
+      </section>
+
+      <section class="wrap install" aria-labelledby="install-title">
+        <h2 id="install-title">L'installer</h2>
+        <ol>
+          <li><strong>Télécharge l'APK</strong> depuis ton téléphone, avec le bouton plus haut.</li>
+          <li><strong>Ouvre le fichier.</strong> Android demande d'autoriser l'installation depuis ton navigateur : accepte.</li>
+          <li><strong>C'est prêt.</strong> Quand une mise à jour sort, un petit bouton « Nouvelle version » apparaît dans l'app. Elle s'installe par-dessus, les notes sont gardées.</li>
+        </ol>
+        <a class="btn btn-ghost" href="https://github.com/Alex-Lou/Kit-nNote/releases/latest/download/Kit-nNote.apk">Télécharger l'APK</a>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <p>Fait à la maison, avec un chat sur le clavier.</p>
+      <p><a href="https://github.com/Alex-Lou/Kit-nNote">Code source</a></p>
+    </footer>
+
+    <script>
+      // Inline the drawing so its colours follow this page's tokens.
+      document.querySelectorAll("[data-svg]").forEach(function (el) {
+        fetch(el.getAttribute("data-svg"))
+          .then(function (r) { return r.ok ? r.text() : ""; })
+          .then(function (svg) { el.innerHTML = svg; })
+          .catch(function () {});
+      });
+    </script>
+  </body>
+</html>

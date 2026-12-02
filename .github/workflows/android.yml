@@ -1,7 +1,9 @@
 name: Android APK
 
-# Builds a signed arm64 APK on every push and publishes it as a GitHub
-# pre-release, so it can be installed straight from the phone.
+# Builds a signed arm64 APK on every push. From the default branch it is
+# published as the latest release (the landing's download link and the
+# app's "Nouvelle version" button point there); from any other branch, as a
+# pre-release to test.
 #
 # Always signed with the same key (repository secrets): Android then
 # accepts each new APK as an update of the installed app, and the notes
@@ -9,6 +11,10 @@ name: Android APK
 # that would force an uninstall (and lose the notes).
 on:
   push:
+    paths-ignore:
+      - 'landing/**'
+      - 'README.md'
+      - '.github/workflows/landing.yml'
   workflow_dispatch:
 
 permissions:
@@ -64,10 +70,16 @@ jobs:
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           npx tauri android init --ci
 
+      # The run number is the build number: baked into the app (to compare
+      # with the latest release) and used as Android's versionCode.
       - name: Build APK (arm64)
+        env:
+          VITE_BUILD: ${{ github.run_number }}
         run: |
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          npx tauri android build --apk --target aarch64 --ci
+          npx tauri android build --apk --target aarch64 --ci \
+            --config '{"bundle":{"android":{"versionCode":${{ github.run_number }}}}}'
+
 
       - name: Sign APK
         id: apk
@@ -101,9 +113,10 @@ jobs:
           tag_name: ${{ steps.apk.outputs.tag }}
           name: Kit-nNote ${{ steps.apk.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          prerelease: true
+          prerelease: ${{ github.ref_name != github.event.repository.default_branch }}
+          make_latest: ${{ github.ref_name == github.event.repository.default_branch }}
           files: Kit-nNote.apk
           body: |
-            Build de test depuis `${{ github.ref_name }}` @ `${{ github.sha }}`.
-            arm64 (tous les téléphones récents). Installe par-dessus la version
+            Build ${{ github.run_number }} depuis `${{ github.ref_name }}` @ `${{ github.sha }}`.
+            arm64 (tous les téléphones récents). S'installe par-dessus la version
             existante : les notes sont conservées.

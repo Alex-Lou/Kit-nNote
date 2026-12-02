@@ -5,14 +5,18 @@ import { newId, type ChecklistItem } from "./types";
 
 /**
  * Items to tick. Enter adds an item below, Backspace on an empty item
- * removes it; ticked items move to the bottom.
+ * removes it; ticked items move to the bottom, where they can all be
+ * unticked (to reuse a shopping list) or cleared, with undo.
  */
 export function ChecklistEditor({
   items,
   onChange,
+  onUndoable,
 }: {
   items: ChecklistItem[];
   onChange: (items: ChecklistItem[]) => void;
+  /** Report a bulk change, with the way to undo it. */
+  onUndoable: (message: string, undo: () => void) => void;
 }) {
   const refs = useRef(new Map<string, HTMLInputElement>());
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -43,6 +47,21 @@ export function ChecklistEditor({
     onChange(items.filter((i) => i.id !== id));
     const prev = visible[idx - 1] ?? visible[idx + 1];
     if (prev) setFocusId(prev.id);
+  };
+
+  const untickAll = () => {
+    const before = items;
+    onChange(items.map((i) => (i.done ? { ...i, done: false } : i)));
+    onUndoable("Tout est décoché", () => onChange(before));
+  };
+
+  const clearDone = () => {
+    const before = items;
+    onChange(open);
+    onUndoable(
+      done.length > 1 ? `${done.length} éléments retirés` : "1 élément retiré",
+      () => onChange(before),
+    );
   };
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>, item: ChecklistItem) => {
@@ -111,9 +130,17 @@ export function ChecklistEditor({
       </button>
       {done.length > 0 && (
         <>
-          <p className="mt-4 px-2 text-sm text-text-muted">
-            {done.length} cochée{done.length > 1 ? "s" : ""}
-          </p>
+          <div className="mt-4 flex items-center gap-1 pl-2 text-sm text-text-muted">
+            <span className="flex-1">
+              {done.length} cochée{done.length > 1 ? "s" : ""}
+            </span>
+            <button type="button" onClick={untickAll} className="rounded-full px-3 py-2 font-medium text-accent active:scale-95">
+              Tout décocher
+            </button>
+            <button type="button" onClick={clearDone} className="rounded-full px-3 py-2 font-medium text-accent active:scale-95">
+              Retirer
+            </button>
+          </div>
           <ul>{done.map(row)}</ul>
         </>
       )}
