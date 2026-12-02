@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useBackClose } from "../app/useBackClose";
+import { Paw } from "../components/CatArt";
 import { Icon } from "../components/Icon";
 import { ChecklistEditor } from "./ChecklistEditor";
 import { ColorPicker } from "./ColorPicker";
@@ -156,7 +157,7 @@ export function NoteEditor({
             aria-pressed={draft.pinned}
             className={`icon-btn ${draft.pinned ? "text-primary" : ""}`}
           >
-            <Icon name="pin" />
+            <Paw size={22} />
           </button>
           <button type="button" onClick={remove} aria-label="Supprimer la note" className="icon-btn hover:text-danger">
             <Icon name="trash" />

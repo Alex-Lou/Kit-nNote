@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useAppTheme } from "./app/theme";
+import { CatFabArt, SleepingCat } from "./components/CatArt";
 import { Icon } from "./components/Icon";
 import { Sheet, SheetItem } from "./components/Sheet";
 import { Toast, type ToastData } from "./components/Toast";
@@ -94,7 +95,7 @@ export default function App() {
         <div className="mx-auto max-w-content px-4 pb-3 pt-2">
           <div className="flex items-center gap-1">
             <h1 className="flex-1 font-display text-3xl font-bold">
-              <span className="text-grad">Kit-nNote</span>
+              <span className="text-grad pr-1">Kit-nNote</span>
             </h1>
             <button
               type="button"
@@ -160,8 +161,9 @@ export default function App() {
         )}
 
         {state === "ready" && notes.length === 0 && (
-          <div className="mt-20 flex flex-col items-center px-8 text-center">
-            <p className="font-script text-4xl text-primary">Une page blanche…</p>
+          <div className="mt-10 flex flex-col items-center px-6 text-center">
+            <SleepingCat className="w-full max-w-[20rem]" />
+            <p className="mt-2 font-script text-4xl text-primary">Une page blanche…</p>
             <p className="mt-3 text-text-muted">Touche le + pour écrire ta première note.</p>
           </div>
         )}
@@ -188,9 +190,9 @@ export default function App() {
             type="button"
             onClick={() => create("text")}
             aria-label="Nouvelle note"
-            className="btn-brand mb-5 grid h-16 w-16 place-items-center rounded-full active:scale-95"
+            className="mb-2 rounded-full transition-transform active:scale-95"
           >
-            <Icon name="plus" size={30} strokeWidth={2.5} />
+            <CatFabArt />
           </button>
         </div>
       )}

@@ -23,6 +23,9 @@
   --pal-night-900: #14102b;
   --pal-night-850: #171334;
   --pal-night-800: #201a4d;
+  --pal-night-820: #1d1745;
+  --pal-night-760: #2a2263;
+  --pal-night-700: #3a3080;
   --pal-lilac-50: #ecebff;
   --pal-lilac-400: #9a94c8;
   --pal-ink-950: #12071a;
@@ -49,6 +52,8 @@
   --pal-plum-400: #9b7bb8;
   --pal-teal-500: #4f9a9f;
   --pal-mustard-500: #d4a73a;
+  --pal-sand-275: #eadbc4;
+  --pal-rose-300: #e7a0b6;
 
   /* Shapes & type */
   --radius: 18px;
@@ -157,4 +162,34 @@
   --note-sun: var(--pal-mustard-500);
   --note-coral: var(--pal-copper-500);
   --color-on-note: var(--pal-white);
+}
+
+/* 🐱 Illustrations (assets/cat/, styles/cat.css): the brand gradient's three
+   stops, the sheet of paper the cat sleeps on, and the paw trail's strength.
+   The cat's own fur and outline are drawn in the SVG and stay the same in
+   both themes, like MemoCat's companions. */
+:root,
+:root[data-theme="neo"] {
+  --illu-g1: var(--pal-pink-500);
+  --illu-g2: var(--pal-purple-500);
+  --illu-g3: var(--pal-cyan-400);
+  --illu-paper: var(--pal-night-820);
+  --illu-paper-hi: var(--pal-night-760);
+  --illu-paper-edge: rgba(255, 255, 255, 0.12);
+  --illu-paper-fold: var(--pal-night-700);
+  --illu-rule: rgba(255, 255, 255, 0.09);
+  --illu-margin: var(--pal-pink-500);
+  --illu-trail-opacity: 0.06;
+}
+:root[data-theme="scrapbook"] {
+  --illu-g1: var(--pal-copper-500);
+  --illu-g2: var(--pal-rose-500);
+  --illu-g3: var(--pal-rose-500);
+  --illu-paper: var(--pal-paper-100);
+  --illu-paper-hi: var(--pal-paper-0);
+  --illu-paper-edge: var(--pal-sand-300);
+  --illu-paper-fold: var(--pal-sand-250);
+  --illu-rule: var(--pal-sand-275);
+  --illu-margin: var(--pal-rose-300);
+  --illu-trail-opacity: 0.07;
 }

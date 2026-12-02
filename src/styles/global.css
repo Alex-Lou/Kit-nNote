@@ -1,4 +1,5 @@
 @import "./tokens.css";
+@import "./cat.css";
 
 @tailwind base;
 @tailwind components;
@@ -48,8 +49,12 @@
   .icon-btn {
     @apply grid h-11 w-11 shrink-0 place-items-center rounded-full text-text-muted transition-colors active:scale-95;
   }
-  .icon-btn:hover {
-    @apply bg-surface-2 text-text;
+  /* Only with a real pointer: on a phone, :hover sticks after a tap and
+     would hide an active state (a pinned note's paw). */
+  @media (hover: hover) {
+    .icon-btn:hover {
+      @apply bg-surface-2 text-text;
+    }
   }
 
   /* A note's colour: set --note on the element (style or .note-<name>). */

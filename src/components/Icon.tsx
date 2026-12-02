@@ -10,7 +10,6 @@ export type IconName =
   | "sun"
   | "moon"
   | "trash"
-  | "pin"
   | "check"
   | "list"
   | "text"
@@ -40,7 +39,6 @@ const PATHS: Record<IconName, JSX.Element> = {
   trash: (
     <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M6 6l1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14" />
   ),
-  pin: <path d="M9 4h6l-1 5 3 3v2H7v-2l3-3zM12 14v6" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   list: (
     <>

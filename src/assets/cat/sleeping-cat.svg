@@ -1,0 +1,130 @@
+<svg role="img" aria-label="Un chat endormi sur une feuille" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 196">
+<defs>
+  <radialGradient id="fur" cx="45%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#fffaf3"/><stop offset=".6" stop-color="#fbead8"/><stop offset="1" stop-color="#eccdb0"/>
+  </radialGradient>
+  <radialGradient id="furHead" cx="42%" cy="34%" r="70%">
+    <stop offset="0" stop-color="#fffdf8"/><stop offset=".65" stop-color="#fcecdc"/><stop offset="1" stop-color="#efd2b6"/>
+  </radialGradient>
+  <linearGradient id="earIn" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ff9ccb"/><stop offset="1" stop-color="#ffd6e8"/>
+  </linearGradient>
+  <radialGradient id="blush"><stop offset="0" stop-color="#ff9cc8" stop-opacity=".75"/><stop offset="1" stop-color="#ff9cc8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="tail" x1="1" y1="0" x2="0" y2="0">
+    <stop offset="0" stop-color="#f8e4cf"/><stop offset=".7" stop-color="#f4d6b8"/><stop offset="1" stop-color="#e3a670"/>
+  </linearGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="var(--illu-paper-hi)"/><stop offset="1" stop-color="var(--illu-paper)"/>
+  </linearGradient>
+  <linearGradient id="pencil" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="var(--illu-g1)"/><stop offset="1" stop-color="var(--illu-g2)"/>
+  </linearGradient>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="soft2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>
+  <clipPath id="bodyClip"><path id="bodyShape" d="M84 134 C79 100 106 77 152 75 C199 73 231 94 233 123 C235 143 220 155 193 155 L107 155 C92 155 86 147 84 134 Z"/></clipPath>
+  <clipPath id="headClip"><path id="headShape" d="M64 113 C61 90 78 75 100 75 C123 75 139 90 137 113 C142 116 141 123 134 126 C128 138 114 144 100 144 C86 144 72 138 66 126 C59 123 58 116 64 113 Z"/></clipPath>
+</defs>
+
+<!-- ground shadow -->
+<ellipse cx="146" cy="184" rx="112" ry="7" fill="#000" opacity=".28" filter="url(#soft)"/>
+
+<!-- paper -->
+<g transform="rotate(-5 140 146)">
+  <path d="M42 106 H218 A10 10 0 0 1 228 116 V160 L208 180 H42 A10 10 0 0 1 32 170 V116 A10 10 0 0 1 42 106 Z" fill="url(#paper)" stroke="var(--illu-paper-edge)" stroke-width="1.5"/>
+  <path d="M228 160 L208 180 V168 A8 8 0 0 1 216 160 Z" fill="var(--illu-paper-fold)"/>
+  <path d="M56 106 V180" stroke="var(--illu-margin)" stroke-width="1.4" opacity=".7"/>
+  <g stroke="var(--illu-rule)" stroke-width="1.3"><path d="M62 126 H214M62 142 H214M62 158 H204M62 174 H198"/></g>
+</g>
+
+<!-- pencil -->
+<g transform="translate(206 176) rotate(-18)">
+  <rect x="0" y="-4.5" width="46" height="9" rx="2" fill="url(#pencil)"/>
+  <rect x="0" y="-4.5" width="46" height="3" rx="1.5" fill="#fff" opacity=".25"/>
+  <rect x="44" y="-4.5" width="8" height="9" rx="2" fill="#ffc7de"/>
+  <path d="M0 -4.5 L-12 0 L0 4.5 Z" fill="#f5d9b8"/><path d="M-8 -1.5 L-12 0 L-8 1.5 Z" fill="#3a3350"/>
+</g>
+
+<g class="cat-breath">
+<!-- tail, wrapped around the front -->
+<path d="M214 124 C247 136 240 167 206 169 C178 171 142 168 120 162 C118 160 119 157 122 157 C146 161 178 162 202 158 C224 154 231 143 210 134 Z"
+      fill="url(#tail)" stroke="#5b4637" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M136 160.5 C160 163.5 186 163.5 204 161" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55" fill="none"/>
+
+<!-- body -->
+<use href="#bodyShape" fill="url(#fur)"/>
+<g clip-path="url(#bodyClip)">
+  <ellipse cx="160" cy="160" rx="90" ry="22" fill="#d9a983" opacity=".35" filter="url(#soft)"/>
+  <ellipse cx="170" cy="84" rx="46" ry="10" fill="#fff" opacity=".7" filter="url(#soft)"/>
+  <g fill="none" stroke="#e7a874" stroke-linecap="round" opacity=".85">
+    <path d="M150 73 C158 84 159 96 153 107" stroke-width="6"/>
+    <path d="M171 73 C179 85 180 97 174 108" stroke-width="5.5"/>
+    <path d="M192 78 C199 88 200 99 195 108" stroke-width="5"/>
+    <path d="M212 88 C217 96 218 104 214 111" stroke-width="4"/>
+  </g>
+  <g fill="none" stroke="#5b4637" stroke-linecap="round" stroke-width="1.2" opacity=".35">
+    <path d="M226 140 l5 2 M228 132 l5 0"/>
+  </g>
+</g>
+<use href="#bodyShape" fill="none" stroke="#5b4637" stroke-width="2.6" stroke-linejoin="round"/>
+
+
+<!-- front paws -->
+<g stroke="#5b4637" stroke-width="2.3" stroke-linejoin="round">
+  <path d="M78 151 C77 143 96 142 98 150 C99 157 79 158 78 151 Z" fill="#fffaf3"/>
+  <path d="M104 151 C103 143 122 142 124 150 C125 157 105 158 104 151 Z" fill="#fffaf3"/>
+</g>
+<g stroke="#5b4637" stroke-width="1.4" stroke-linecap="round" opacity=".6">
+  <path d="M85 152.5 v2.6 M91 152.5 v2.6 M111 152.5 v2.6 M117 152.5 v2.6"/>
+</g>
+
+<!-- ears (behind the head) -->
+<g class="cat-ear"><path d="M70 98 C64 82 60 66 65 57 C70 54 84 65 94 79" fill="url(#furHead)" stroke="#5b4637" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M73 88 C70 79 68 70 70 64 C74 65 81 72 86 80 Z" fill="url(#earIn)"/></g>
+<path d="M108 79 C118 65 132 54 137 57 C142 66 138 82 132 98" fill="url(#furHead)" stroke="#5b4637" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M116 80 C121 72 128 65 132 64 C134 70 132 79 129 88 Z" fill="url(#earIn)"/>
+<g stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".9" fill="none">
+  <path d="M74 80 l5 -1 M75 85 l6 -1 M128 80 l-5 -1 M127 85 l-6 -1"/>
+</g>
+
+<!-- head -->
+<use href="#headShape" fill="url(#furHead)"/>
+<g clip-path="url(#headClip)">
+  <ellipse cx="100" cy="146" rx="40" ry="12" fill="#d9a983" opacity=".3" filter="url(#soft)"/>
+  <ellipse cx="92" cy="86" rx="22" ry="7" fill="#fff" opacity=".8" filter="url(#soft2)"/>
+  <g fill="none" stroke="#e7a874" stroke-linecap="round">
+    <path d="M93 76 C95 81 95 85 93 89" stroke-width="3.4"/>
+    <path d="M100 75 C102 81 102 86 100 91" stroke-width="3.8"/>
+    <path d="M107 76 C105 81 105 85 107 89" stroke-width="3.4"/>
+  </g>
+</g>
+<use href="#headShape" fill="none" stroke="#5b4637" stroke-width="2.6" stroke-linejoin="round"/>
+<!-- cheek fluff -->
+<path d="M63 118 l-4 1.5 M65 123 l-3.5 3 M137 118 l4 1.5 M135 123 l3.5 3" stroke="#5b4637" stroke-width="1.6" stroke-linecap="round"/>
+
+<!-- blush -->
+<ellipse cx="78" cy="122" rx="9" ry="5.5" fill="url(#blush)"/>
+<ellipse cx="122" cy="122" rx="9" ry="5.5" fill="url(#blush)"/>
+
+<!-- sleeping eyes: tapered lids + a lash -->
+<path d="M78 110 Q86 117.5 94 110 Q86 114.6 78 110 Z" fill="#3a3350" stroke="#3a3350" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M106 110 Q114 117.5 122 110 Q114 114.6 106 110 Z" fill="#3a3350" stroke="#3a3350" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M78.5 110.5 l-3.2 -1.6 M121.5 110.5 l3.2 -1.6" stroke="#3a3350" stroke-width="1.6" stroke-linecap="round"/>
+
+<!-- nose and mouth -->
+<path d="M96.6 119 C96.6 117.4 103.4 117.4 103.4 119 C103.4 120.4 101 122 100 122.4 C99 122 96.6 120.4 96.6 119 Z" fill="#ff7fb2"/>
+<ellipse cx="98.6" cy="118.6" rx="1.2" ry=".7" fill="#fff" opacity=".8"/>
+<path d="M100 122.4 C99.6 125.4 97 126.4 94.8 125.2 M100 122.4 C100.4 125.4 103 126.4 105.2 125.2" stroke="#5b4637" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+
+<!-- whiskers -->
+<g stroke="#5b4637" stroke-width="1" stroke-linecap="round" opacity=".45" fill="none">
+  <path d="M70 118 C62 116 54 116 46 117 M70 122 C62 122 55 124 47 127 M138 118 C146 116 154 116 162 117 M138 122 C146 122 153 124 161 127"/>
+</g>
+
+</g>
+<!-- zzz -->
+<g font-family="Caveat" font-weight="700" fill="var(--color-primary)">
+  <text class="cat-z" x="152" y="60" font-size="17" opacity=".55">z</text>
+  <text class="cat-z" x="166" y="43" font-size="23" opacity=".75">z</text>
+  <text class="cat-z" x="184" y="25" font-size="30">z</text>
+</g>
+</svg>

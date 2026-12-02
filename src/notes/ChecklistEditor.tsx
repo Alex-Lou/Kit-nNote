@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Paw } from "../components/CatArt";
 import { Icon } from "../components/Icon";
 import { newId, type ChecklistItem } from "./types";
 
@@ -69,7 +70,7 @@ export function ChecklistEditor({
             item.done ? "border-transparent bg-primary text-primary-foreground" : "border-[var(--note-accent)]"
           }`}
         >
-          {item.done && <Icon name="check" size={16} strokeWidth={3} />}
+          {item.done && <Paw size={16} className="paw-pop" />}
         </span>
       </button>
       <input

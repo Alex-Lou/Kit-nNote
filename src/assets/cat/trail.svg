@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><defs><g id="p"><path d="M12 12.4 C14.9 12.4 17.7 14.8 17.7 17.4 C17.7 19.6 15.9 20.6 14.1 20.4 C13.2 20.3 12.6 19.9 12 19.9 C11.4 19.9 10.8 20.3 9.9 20.4 C8.1 20.6 6.3 19.6 6.3 17.4 C6.3 14.8 9.1 12.4 12 12.4 Z"/><ellipse cx="5.3" cy="10.9" rx="1.9" ry="2.4"/><ellipse cx="9.3" cy="7.1" rx="2.05" ry="2.65"/><ellipse cx="14.7" cy="7.1" rx="2.05" ry="2.65"/><ellipse cx="18.7" cy="10.9" rx="1.9" ry="2.4"/></g></defs>
+<g>
+<use href="#p" transform="translate(14 270) rotate(38 12 14) scale(.95)"/>
+<use href="#p" transform="translate(52 262) rotate(52 12 14) scale(.95)"/>
+<use href="#p" transform="translate(66 214) rotate(38 12 14) scale(.95)"/>
+<use href="#p" transform="translate(104 206) rotate(52 12 14) scale(.95)"/>
+<use href="#p" transform="translate(118 158) rotate(38 12 14) scale(.95)"/>
+<use href="#p" transform="translate(156 150) rotate(52 12 14) scale(.95)"/>
+<use href="#p" transform="translate(170 102) rotate(38 12 14) scale(.95)"/>
+<use href="#p" transform="translate(208 94) rotate(52 12 14) scale(.95)"/>
+<use href="#p" transform="translate(222 46) rotate(38 12 14) scale(.95)"/>
+<use href="#p" transform="translate(260 38) rotate(52 12 14) scale(.95)"/>
+</g></svg>
