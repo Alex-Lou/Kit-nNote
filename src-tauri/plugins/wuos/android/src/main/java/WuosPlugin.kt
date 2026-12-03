@@ -93,6 +93,6 @@ class WuosPlugin(private val activity: Activity) : Plugin(activity) {
 
     private companion object {
         val LOOK: Uri = Uri.parse("content://app.wuos.look/look")
-        val COLORS = setOf("bg", "elev1", "elev2", "elev3", "surface", "text", "text2", "muted", "accent", "accent2", "onAccent", "danger", "line")
+        val COLORS = setOf("bg", "elev1", "elev2", "elev3", "surface", "text", "text2", "muted", "accent", "accent2", "onAccent", "danger", "line", "bg2")
     }
 }

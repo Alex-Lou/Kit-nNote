@@ -57,7 +57,8 @@ export function cssVarsOf(look: WuosLook): Record<string, string> {
       `radial-gradient(62vw 62vw at 8% -12%, ${a(c.accent2, glows[0])}, transparent 60%)`,
       `radial-gradient(52vw 52vw at 112% 8%, ${a(c.accent, glows[1])}, transparent 60%)`,
       `radial-gradient(46vw 46vw at 50% 122%, ${a(c.accent, glows[2])}, transparent 60%)`,
-      c.bg,
+      // bg2 (optional, added later): WuOS's background gradient; plain when absent.
+      c.bg2 && c.bg2 !== c.bg ? `linear-gradient(135deg, ${c.bg}, ${c.bg2})` : c.bg,
     ].join(", "),
     "--illu-g1": c.accent,
     "--illu-g2": mix,

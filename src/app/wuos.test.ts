@@ -31,4 +31,10 @@ describe("WuOS's look", () => {
     expect(vars["--color-text-muted"]).toBe(colors.text2);
     expect(vars["--app-bg"]).toContain(colors.bg);
   });
+
+  it("draws WuOS's background gradient only when there is one", () => {
+    expect(cssVarsOf(lookOf(raw)!)["--app-bg"]).not.toContain("linear-gradient");
+    expect(cssVarsOf(lookOf({ ...raw, colors: { ...colors, bg2: colors.bg } })!)["--app-bg"]).not.toContain("linear-gradient");
+    expect(cssVarsOf(lookOf({ ...raw, colors: { ...colors, bg2: "#123456ff" } })!)["--app-bg"]).toContain("#123456ff");
+  });
 });
