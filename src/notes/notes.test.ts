@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BackupError, mergeNotes, parseBackup, toBackup } from "./backup";
+import { BackupError, mergeNotes, notesToText, parseBackup, toBackup } from "./backup";
 import { allTags, filterNotes } from "./search";
 import { convertKind, emptyNote, isBlank, normalizeTag, noteToText, type Note } from "./types";
 
@@ -105,5 +105,26 @@ describe("noteToText", () => {
       ],
     });
     expect(noteToText(l)).toBe("Courses\n\n☐ Lait\n☑ Pain");
+  });
+});
+
+describe("notesToText", () => {
+  it("writes every note readably: pinned first, tags, date, lists", () => {
+    const day = Date.UTC(2026, 11, 3, 12);
+    const text = notesToText(
+      [
+        note({ id: "a", title: "Idées", body: "Pique-nique", updatedAt: day }),
+        note({ id: "b", kind: "checklist", title: "Courses", pinned: true, tags: ["maison"], items: [{ id: "1", text: "Lait", done: true }], updatedAt: day }),
+        note({ id: "c", title: "", body: "", updatedAt: day }),
+      ],
+      day,
+    );
+    expect(text.startsWith("Kit-nNote — 3 notes — exportées le 3 décembre 2026")).toBe(true);
+    expect(text.indexOf("Courses")).toBeLessThan(text.indexOf("Idées")); // pinned first
+    expect(text).toContain("Courses · épinglée · #maison");
+    expect(text).toContain("☑ Lait");
+    expect(text).toContain("modifiée le 3 décembre 2026");
+    expect(text).toContain("(sans titre)");
+    expect(text).toContain("(vide)");
   });
 });

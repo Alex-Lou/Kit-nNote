@@ -5,7 +5,7 @@ import { CatFabArt, SleepingCat } from "./components/CatArt";
 import { Icon } from "./components/Icon";
 import { Sheet, SheetItem } from "./components/Sheet";
 import { Toast, type ToastData } from "./components/Toast";
-import { BackupError, parseBackup, toBackup } from "./notes/backup";
+import { BackupError, notesToText, parseBackup, toBackup } from "./notes/backup";
 import { openBackupFile, saveBackupFile } from "./notes/backupFile";
 import { NoteCard } from "./notes/NoteCard";
 import { NoteEditor } from "./notes/NoteEditor";
@@ -116,6 +116,18 @@ export default function App() {
     } catch (e) {
       console.error("[backup] export failed", e);
       notify("La sauvegarde a échoué.", { tone: "error" });
+    }
+  };
+
+  const exportText = async () => {
+    try {
+      const day = new Date().toISOString().slice(0, 10);
+      if (await saveBackupFile(`kit-nnote-${day}.txt`, notesToText(notes), "txt")) {
+        notify("Notes enregistrées en texte");
+      }
+    } catch (e) {
+      console.error("[backup] text export failed", e);
+      notify("L'export en texte a échoué.", { tone: "error" });
     }
   };
 
@@ -296,6 +308,15 @@ export default function App() {
               onClick={() => {
                 close();
                 void exportNotes();
+              }}
+            />
+            <SheetItem
+              icon={<Icon name="text" />}
+              label="Exporter en texte lisible"
+              hint="Un fichier .txt à lire ou envoyer (ne se restaure pas)"
+              onClick={() => {
+                close();
+                void exportText();
               }}
             />
             <SheetItem

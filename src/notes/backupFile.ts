@@ -9,11 +9,14 @@ import { isTauri } from "@tauri-apps/api/core";
  * Both return false when the user cancels.
  */
 
-const FILTERS = [{ name: "Sauvegarde Kit-nNote", extensions: ["json"] }];
+const FILES = {
+  json: { filter: { name: "Sauvegarde Kit-nNote", extensions: ["json"] }, mime: "application/json" },
+  txt: { filter: { name: "Texte", extensions: ["txt"] }, mime: "text/plain;charset=utf-8" },
+};
 
-export async function saveBackupFile(fileName: string, contents: string): Promise<boolean> {
+export async function saveBackupFile(fileName: string, contents: string, kind: keyof typeof FILES = "json"): Promise<boolean> {
   if (!isTauri()) {
-    const url = URL.createObjectURL(new Blob([contents], { type: "application/json" }));
+    const url = URL.createObjectURL(new Blob([contents], { type: FILES[kind].mime }));
     const a = Object.assign(document.createElement("a"), { href: url, download: fileName });
     a.click();
     URL.revokeObjectURL(url);
@@ -21,7 +24,7 @@ export async function saveBackupFile(fileName: string, contents: string): Promis
   }
   const { save } = await import("@tauri-apps/plugin-dialog");
   const { writeTextFile } = await import("@tauri-apps/plugin-fs");
-  const path = await save({ defaultPath: fileName, filters: FILTERS }).catch(() => null);
+  const path = await save({ defaultPath: fileName, filters: [FILES[kind].filter] }).catch(() => null);
   if (!path) return false;
   await writeTextFile(path, contents);
   return true;

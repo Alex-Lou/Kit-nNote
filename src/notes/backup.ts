@@ -1,4 +1,4 @@
-import { NOTE_COLORS, normalizeTag, type ChecklistItem, type Note, type NoteColor } from "./types";
+import { NOTE_COLORS, normalizeTag, noteToText, type ChecklistItem, type Note, type NoteColor } from "./types";
 
 /** Backup file format. Bump `version` (and keep reading the old one) if the
  *  shape ever changes. */
@@ -82,4 +82,24 @@ export function mergeNotes(current: Note[], incoming: Note[]): { merged: Note[];
     }
   }
   return { merged: [...byId.values()], changed };
+}
+
+/**
+ * Every note as one readable text file (not a backup: it cannot be restored).
+ * Pinned notes first, then the most recently edited; each with its tags and
+ * date, lists as ☐ / ☑.
+ */
+export function notesToText(notes: Note[], now = Date.now()): string {
+  const fmt = (ts: number) => new Date(ts).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  const sorted = [...notes].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
+  const line = "─".repeat(24);
+  const parts = sorted.map((n) => {
+    const head = [n.title.trim() || "(sans titre)", n.pinned ? "· épinglée" : "", n.tags.length ? "· " + n.tags.map((t) => `#${t}`).join(" ") : ""]
+      .filter(Boolean)
+      .join(" ");
+    const body = noteToText({ ...n, title: "" });
+    return `${line}\n${head}\nmodifiée le ${fmt(n.updatedAt)}\n\n${body || "(vide)"}`;
+  });
+  const count = notes.length > 1 ? `${notes.length} notes` : `${notes.length} note`;
+  return `Kit-nNote — ${count} — exportées le ${fmt(now)}\n\n${parts.join("\n\n")}\n`;
 }

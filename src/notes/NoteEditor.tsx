@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { copyText } from "../app/clipboard";
+import { shareText } from "../app/share";
 import { useBackClose } from "../app/useBackClose";
 import { Paw } from "../components/CatArt";
 import { Icon } from "../components/Icon";
@@ -121,6 +122,19 @@ export function NoteEditor({
     }
   };
 
+  const share = async () => {
+    const note = draftRef.current;
+    try {
+      if (!(await shareText(noteToText(note), note.title.trim()))) {
+        await copyText(noteToText(note));
+        notify("Partage indisponible ici : note copiée");
+      }
+    } catch (e) {
+      console.error("[editor] share failed", e);
+      notify("Impossible de partager.", { tone: "error" });
+    }
+  };
+
   const remove = () => {
     deleted.current = true;
     if (saved.current) onDelete(draftRef.current);
@@ -192,6 +206,15 @@ export function NoteEditor({
             className="icon-btn disabled:opacity-40"
           >
             <Icon name="copy" />
+          </button>
+          <button
+            type="button"
+            onClick={() => void share()}
+            disabled={isBlank(draft)}
+            aria-label="Partager la note"
+            className="icon-btn disabled:opacity-40"
+          >
+            <Icon name="share" />
           </button>
           <button type="button" onClick={remove} aria-label="Supprimer la note" className="icon-btn hover:text-danger">
             <Icon name="trash" />
