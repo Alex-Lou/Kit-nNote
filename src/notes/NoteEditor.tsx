@@ -11,11 +11,22 @@ import { convertKind, isBlank, noteToText, type Note } from "./types";
 
 const SAVE_DELAY_MS = 400;
 
-/** Grow a textarea with its text, so the page scrolls instead of the field. */
+/** Browsers that size a textarea to its text by themselves (Chrome 123+). */
+const NATIVE_GROW = typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content");
+
+/**
+ * Grow a textarea with its text, so the page scrolls instead of the field.
+ * Older browsers: shrink then measure, which briefly makes the page shorter;
+ * the scroll position is kept, or the view would jump back to the top while
+ * typing (seen on some phones).
+ */
 function autoGrow(el: HTMLTextAreaElement | null) {
-  if (!el) return;
+  if (!el || NATIVE_GROW) return;
+  const scroller = el.closest("main");
+  const top = scroller?.scrollTop ?? 0;
   el.style.height = "auto";
   el.style.height = `${el.scrollHeight}px`;
+  if (scroller) scroller.scrollTop = top;
 }
 
 function formatEdited(ts: number): string {
@@ -203,7 +214,7 @@ export function NoteEditor({
             placeholder="Titre"
             aria-label="Titre"
             enterKeyHint="next"
-            className="w-full resize-none bg-transparent font-display text-2xl font-semibold leading-tight outline-none placeholder:text-text-muted"
+            className="w-full resize-none bg-transparent [field-sizing:content] font-display text-2xl font-semibold leading-tight outline-none placeholder:text-text-muted"
           />
 
           <div className="mt-3">
@@ -214,7 +225,7 @@ export function NoteEditor({
                 onChange={(e) => change({ body: e.target.value })}
                 placeholder="Écris ici…"
                 aria-label="Texte de la note"
-                className="min-h-[40vh] w-full resize-none bg-transparent leading-relaxed outline-none placeholder:text-text-muted"
+                className="min-h-[40vh] w-full resize-none bg-transparent [field-sizing:content] leading-relaxed outline-none placeholder:text-text-muted"
               />
             ) : (
               <ChecklistEditor
