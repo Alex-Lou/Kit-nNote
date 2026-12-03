@@ -1,4 +1,5 @@
 import { isTauri } from "@tauri-apps/api/core";
+import { updateThroughWuos } from "./wuos";
 
 /**
  * "Is there a newer APK?" — the app's only network call.
@@ -40,8 +41,13 @@ export async function isUpdateAvailable(): Promise<boolean> {
   }
 }
 
-/** Opens the APK download in the system browser; Android then offers to install it. */
-export async function openUpdate(): Promise<void> {
+/**
+ * Through WuOS when it is there (it downloads, Android asks « Mettre à jour ? »);
+ * else opens the APK download in the system browser. True if WuOS took it.
+ */
+export async function openUpdate(): Promise<boolean> {
+  if (await updateThroughWuos()) return true;
   const { openUrl } = await import("@tauri-apps/plugin-opener");
   await openUrl(APK_URL);
+  return false;
 }

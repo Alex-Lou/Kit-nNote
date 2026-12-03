@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- WuOS, our launcher: its theme (« Suivre WuOS ») and « Mettre à jour » through it. -->
+    <queries>
+        <package android:name="app.wuos" />
+    </queries>
+</manifest>

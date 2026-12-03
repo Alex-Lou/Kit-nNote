@@ -2242,6 +2242,7 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-share",
  "tauri-plugin-sql",
+ "tauri-plugin-wuos",
 ]
 
 [[package]]
@@ -4331,6 +4332,16 @@ dependencies = [
  "time",
  "tokio",
  "uuid",
+]
+
+[[package]]
+name = "tauri-plugin-wuos"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-plugin",
 ]
 
 [[package]]

@@ -9,6 +9,7 @@ export type IconName =
   | "chevronLeft"
   | "sun"
   | "moon"
+  | "link"
   | "trash"
   | "check"
   | "list"
@@ -39,6 +40,7 @@ const PATHS: Record<IconName, JSX.Element> = {
     </>
   ),
   moon: <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" />,
+  link: <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />,
   trash: (
     <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M6 6l1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14" />
   ),

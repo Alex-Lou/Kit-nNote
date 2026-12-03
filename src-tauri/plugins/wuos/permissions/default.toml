@@ -1,0 +1,5 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = "Allows reading WuOS's theme and fonts, and asking WuOS to update the app."
+permissions = ["allow-look", "allow-font", "allow-update"]

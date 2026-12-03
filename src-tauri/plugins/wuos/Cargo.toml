@@ -1,0 +1,15 @@
+[package]
+name = "tauri-plugin-wuos"
+version = "0.1.0"
+description = "Kit-nNote: follow WuOS's theme and update through WuOS, on Android."
+edition = "2021"
+publish = false
+links = "tauri-plugin-wuos"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

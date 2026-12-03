@@ -28,6 +28,7 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_share::init())
+        .plugin(tauri_plugin_wuos::init())
         .run(tauri::generate_context!())
         .expect("error while running Kit-nNote");
 }

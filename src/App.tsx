@@ -22,7 +22,7 @@ import { FileViewer, type OpenedFile, type ViewerExit } from "./viewer/FileViewe
 type Editing = { note: Note; isNew: boolean } | null;
 
 export default function App() {
-  const { theme, toggle } = useAppTheme();
+  const { mode, toggle } = useAppTheme();
   const [toast, setToast] = useState<ToastData | null>(null);
   const toastId = useRef(0);
   const notify = useCallback((message: string, extra?: Omit<ToastData, "id" | "message">) => {
@@ -71,8 +71,7 @@ export default function App() {
 
   const startUpdate = async () => {
     try {
-      await openUpdate();
-      notify("Téléchargement lancé : ouvre le fichier pour installer");
+      if (!(await openUpdate())) notify("Téléchargement lancé : ouvre le fichier pour installer");
     } catch (e) {
       console.error("[update] open failed", e);
       notify("Impossible d'ouvrir le téléchargement.", { tone: "error" });
@@ -246,10 +245,12 @@ export default function App() {
             <button
               type="button"
               onClick={toggle}
-              aria-label={theme === "neo" ? "Passer au thème papier" : "Passer au thème nuit"}
+              aria-label={
+                mode === "wuos" ? "Thème de WuOS ; passer au thème nuit" : mode === "neo" ? "Passer au thème papier" : "Passer au thème nuit ou de WuOS"
+              }
               className="icon-btn"
             >
-              <Icon name={theme === "neo" ? "sun" : "moon"} />
+              <Icon name={mode === "neo" ? "sun" : mode === "wuos" ? "moon" : "link"} />
             </button>
             <button
               type="button"
