@@ -7,7 +7,9 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.WebView
+import androidx.activity.result.ActivityResult
 import androidx.core.content.FileProvider
+import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
@@ -32,7 +34,10 @@ class ShareFileArgs {
  *   system share sheet with it;
  * - in: a text file opened with Kit-nNote ("Ouvrir avec", "Partager"), or
  *   plain shared text, is read here and kept until the app asks for it
- *   (takeIncoming). Files are only read, never written.
+ *   (takeIncoming);
+ * - pick: "Ouvrir un fichier" asks Fold-Up for a file when it is installed,
+ *   the phone's own file picker otherwise (pickFile).
+ * Files are only read, never written.
  */
 @TauriPlugin
 class SharePlugin(private val activity: Activity) : Plugin(activity) {
@@ -51,6 +56,38 @@ class SharePlugin(private val activity: Activity) : Plugin(activity) {
         val value = incoming ?: JSObject()
         incoming = null
         invoke.resolve(value)
+    }
+
+    @Command
+    fun pickFile(invoke: Invoke) {
+        try {
+            val ask = Intent(Intent.ACTION_GET_CONTENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+            }
+            val foldUp = Intent(ask).setPackage(FOLD_UP)
+            val intent = if (foldUp.resolveActivity(activity.packageManager) != null) foldUp else ask
+            startActivityForResult(invoke, intent, "pickFileResult")
+        } catch (e: Exception) {
+            invoke.reject(e.message ?: "pick failed")
+        }
+    }
+
+    @ActivityCallback
+    fun pickFileResult(invoke: Invoke, result: ActivityResult) {
+        val data = result.data
+        val uri = data?.data
+        if (result.resultCode != Activity.RESULT_OK || uri == null) {
+            invoke.resolve(JSObject()) // cancelled: nothing
+            return
+        }
+        invoke.resolve(
+            try {
+                readFile(uri, data.type)
+            } catch (e: Exception) {
+                error("Impossible de lire ce fichier.")
+            },
+        )
     }
 
     @Command
@@ -156,5 +193,6 @@ class SharePlugin(private val activity: Activity) : Plugin(activity) {
     companion object {
         private const val HANDLED = "app.kitnnote.share.HANDLED"
         private const val MAX_BYTES = 2 * 1024 * 1024
+        private const val FOLD_UP = "app.foldup"
     }
 }

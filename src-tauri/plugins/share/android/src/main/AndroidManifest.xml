@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- "Ouvrir un fichier" asks Fold-Up first: the app must be able to see it. -->
+    <queries>
+        <package android:name="app.foldup" />
+    </queries>
     <application>
         <!-- Hands the shared .txt to the app the user picks (read only). -->
         <provider

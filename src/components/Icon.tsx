@@ -19,7 +19,8 @@ export type IconName =
   | "upload"
   | "more"
   | "copy"
-  | "share";
+  | "share"
+  | "folder";
 
 const PATHS: Record<IconName, JSX.Element> = {
   plus: <path d="M12 5v14M5 12h14" />,
@@ -80,6 +81,7 @@ const PATHS: Record<IconName, JSX.Element> = {
       <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
     </>
   ),
+  folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
   share: (
     <>
       <circle cx="18" cy="5" r="2.5" />

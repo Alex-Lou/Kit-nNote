@@ -295,6 +295,18 @@
       "type": "string",
       "oneOf": [
         {
+          "description": "Enables the pick_file command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-pick-file",
+          "markdownDescription": "Enables the pick_file command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the pick_file command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-pick-file",
+          "markdownDescription": "Denies the pick_file command without any pre-configured scope."
+        },
+        {
           "description": "Enables the share_file command without any pre-configured scope.",
           "type": "string",
           "const": "allow-share-file",
@@ -319,10 +331,10 @@
           "markdownDescription": "Denies the take_incoming command without any pre-configured scope."
         },
         {
-          "description": "Allows sharing a text file, and reading the file the app was opened with.\n#### This default permission set includes:\n\n- `allow-share-file`\n- `allow-take-incoming`",
+          "description": "Allows sharing a text file, and reading the file the app was opened with or picked.\n#### This default permission set includes:\n\n- `allow-share-file`\n- `allow-take-incoming`\n- `allow-pick-file`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows sharing a text file, and reading the file the app was opened with.\n#### This default permission set includes:\n\n- `allow-share-file`\n- `allow-take-incoming`"
+          "markdownDescription": "Allows sharing a text file, and reading the file the app was opened with or picked.\n#### This default permission set includes:\n\n- `allow-share-file`\n- `allow-take-incoming`\n- `allow-pick-file`"
         }
       ]
     }

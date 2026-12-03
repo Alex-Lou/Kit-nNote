@@ -6,7 +6,7 @@ import { Icon } from "./components/Icon";
 import { Sheet, SheetItem } from "./components/Sheet";
 import { Toast, type ToastData } from "./components/Toast";
 import { BackupError, notesToText, parseBackup, toBackup } from "./notes/backup";
-import { takeIncoming } from "./app/incoming";
+import { pickFile, takeIncoming, type Incoming } from "./app/incoming";
 import { shareFile } from "./app/share";
 import { openBackupFile, saveBackupFile } from "./notes/backupFile";
 import { NoteCard } from "./notes/NoteCard";
@@ -84,21 +84,26 @@ export default function App() {
   // comes back to the front (the phone hands it over meanwhile).
   const [opened, setOpened] = useState<OpenedFile | null>(null);
   const ready = state === "ready";
+  const showIncoming = useCallback(
+    (inc: Incoming) => {
+      if (inc.kind === "error") notify(inc.message, { tone: "error" });
+      else if (inc.kind === "file") setOpened({ name: inc.name, mime: inc.mime, text: inc.text });
+      else {
+        const note = { ...emptyNote("text"), title: inc.subject.trim(), body: inc.text.trim() };
+        save(note);
+        setEditing({ note, isNew: false });
+        notify("Nouvelle note avec le texte partagé");
+      }
+    },
+    [save, notify],
+  );
   useEffect(() => {
     if (!ready) return;
     let alive = true;
     const check = async () => {
       try {
         const inc = await takeIncoming();
-        if (!alive || !inc) return;
-        if (inc.kind === "error") notify(inc.message, { tone: "error" });
-        else if (inc.kind === "file") setOpened({ name: inc.name, mime: inc.mime, text: inc.text });
-        else {
-          const note = { ...emptyNote("text"), title: inc.subject.trim(), body: inc.text.trim() };
-          save(note);
-          setEditing({ note, isNew: false });
-          notify("Nouvelle note avec le texte partagé");
-        }
+        if (alive && inc) showIncoming(inc);
       } catch (e) {
         console.error("[incoming] failed", e);
       }
@@ -110,7 +115,17 @@ export default function App() {
       alive = false;
       document.removeEventListener("visibilitychange", onShow);
     };
-  }, [ready, save, notify]);
+  }, [ready, showIncoming]);
+
+  const openFile = async () => {
+    try {
+      const picked = await pickFile();
+      if (picked) showIncoming(picked);
+    } catch (e) {
+      console.error("[open] failed", e);
+      notify("Impossible d'ouvrir un fichier.", { tone: "error" });
+    }
+  };
 
   const openedBackup = useMemo(() => {
     if (!opened) return null;
@@ -129,7 +144,7 @@ export default function App() {
       if ("restore" in exit) {
         if (!openedBackup) return;
         const count = importNotes(openedBackup);
-        notify(count === 0 ? "Tout était déjà à jour" : `${count} note${count > 1 ? "s" : ""} restaurée${count > 1 ? "s" : ""}`);
+        notify(restoredMessage(count));
         return;
       }
       const note = { ...emptyNote("text"), title: baseName(file.name), body: exit.keep };
@@ -199,7 +214,7 @@ export default function App() {
       const text = await openBackupFile();
       if (text === null) return;
       const count = importNotes(parseBackup(text));
-      notify(count === 0 ? "Tout était déjà à jour" : `${count} note${count > 1 ? "s" : ""} restaurée${count > 1 ? "s" : ""}`);
+      notify(restoredMessage(count));
     } catch (e) {
       console.error("[backup] import failed", e);
       notify(e instanceof BackupError ? e.message : "Impossible de lire ce fichier.", { tone: "error" });
@@ -225,6 +240,9 @@ export default function App() {
             <h1 className="flex-1 font-display text-3xl font-bold">
               <span className="text-grad pr-1">Kit-nNote</span>
             </h1>
+            <button type="button" onClick={() => void openFile()} aria-label="Ouvrir un fichier" className="icon-btn">
+              <Icon name="folder" />
+            </button>
             <button
               type="button"
               onClick={toggle}
@@ -430,6 +448,9 @@ export default function App() {
 }
 
 const LAST_BACKUP_KEY = "knote.lastBackup";
+
+const restoredMessage = (count: number) =>
+  count === 0 ? "Tout était déjà à jour" : `${count} note${count > 1 ? "s" : ""} restaurée${count > 1 ? "s" : ""}`;
 
 /** When the notes were last exported (kept on this device, for the reminder). */
 function readLastBackup(): number | null {

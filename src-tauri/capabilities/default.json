@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Only what the notes need: the local database, the backup file picker, copying or sharing a note, reading a text file opened with the app, and opening the update download.",
+  "description": "Only what the notes need: the local database, the backup file picker, copying or sharing a note, reading a text file opened or picked with the app, and opening the update download.",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -14,6 +14,7 @@
     "clipboard-manager:allow-write-text",
     "share:allow-share-file",
     "share:allow-take-incoming",
+    "share:allow-pick-file",
     {
       "identifier": "opener:allow-open-url",
       "allow": [{ "url": "https://github.com/Alex-Lou/Kit-nNote/*" }]

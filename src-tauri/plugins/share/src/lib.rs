@@ -1,7 +1,9 @@
 //! Sharing, both ways, on Android:
 //! - `share_file`: share some text as a .txt file through the share sheet;
 //! - `take_incoming`: the text file (or plain text) the app was opened with,
-//!   once. Elsewhere there is nothing to share or receive.
+//!   once;
+//! - `pick_file`: "Ouvrir un fichier", through Fold-Up when installed.
+//! Elsewhere there is nothing to share, receive or pick.
 
 use tauri::{
     plugin::{Builder, TauriPlugin},
@@ -26,6 +28,13 @@ mod android {
         pub fn take_incoming(&self) -> Result<serde_json::Value, String> {
             self.0
                 .run_mobile_plugin::<serde_json::Value>("takeIncoming", ())
+                .map_err(|e| e.to_string())
+        }
+
+        pub async fn pick_file(&self) -> Result<serde_json::Value, String> {
+            self.0
+                .run_mobile_plugin_async::<serde_json::Value>("pickFile", ())
+                .await
                 .map_err(|e| e.to_string())
         }
 
@@ -70,9 +79,24 @@ async fn take_incoming<R: Runtime>(_app: tauri::AppHandle<R>) -> Result<serde_js
     Ok(serde_json::Value::Null)
 }
 
+#[cfg(target_os = "android")]
+#[tauri::command]
+async fn pick_file<R: Runtime>(
+    _app: tauri::AppHandle<R>,
+    share: tauri::State<'_, android::Share<R>>,
+) -> Result<serde_json::Value, String> {
+    share.pick_file().await
+}
+
+#[cfg(not(target_os = "android"))]
+#[tauri::command]
+async fn pick_file<R: Runtime>(_app: tauri::AppHandle<R>) -> Result<serde_json::Value, String> {
+    Ok(serde_json::Value::Null)
+}
+
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("share")
-        .invoke_handler(tauri::generate_handler![share_file, take_incoming])
+        .invoke_handler(tauri::generate_handler![share_file, take_incoming, pick_file])
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
             {
