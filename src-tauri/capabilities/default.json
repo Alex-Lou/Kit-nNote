@@ -12,7 +12,7 @@
     "fs:allow-read-text-file",
     "fs:allow-write-text-file",
     "clipboard-manager:allow-write-text",
-    "share:allow-share-text",
+    "share:allow-share-file",
     {
       "identifier": "opener:allow-open-url",
       "allow": [{ "url": "https://github.com/Alex-Lou/Kit-nNote/*" }]

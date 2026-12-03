@@ -295,22 +295,22 @@
       "type": "string",
       "oneOf": [
         {
-          "description": "Enables the share_text command without any pre-configured scope.",
+          "description": "Enables the share_file command without any pre-configured scope.",
           "type": "string",
-          "const": "allow-share-text",
-          "markdownDescription": "Enables the share_text command without any pre-configured scope."
+          "const": "allow-share-file",
+          "markdownDescription": "Enables the share_file command without any pre-configured scope."
         },
         {
-          "description": "Denies the share_text command without any pre-configured scope.",
+          "description": "Denies the share_file command without any pre-configured scope.",
           "type": "string",
-          "const": "deny-share-text",
-          "markdownDescription": "Denies the share_text command without any pre-configured scope."
+          "const": "deny-share-file",
+          "markdownDescription": "Denies the share_file command without any pre-configured scope."
         },
         {
-          "description": "Allows sharing text through the system share sheet.\n#### This default permission set includes:\n\n- `allow-share-text`",
+          "description": "Allows sharing a text file through the system share sheet.\n#### This default permission set includes:\n\n- `allow-share-file`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows sharing text through the system share sheet.\n#### This default permission set includes:\n\n- `allow-share-text`"
+          "markdownDescription": "Allows sharing a text file through the system share sheet.\n#### This default permission set includes:\n\n- `allow-share-file`"
         }
       ]
     }

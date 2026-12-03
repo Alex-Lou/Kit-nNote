@@ -1,5 +1,5 @@
 "$schema" = "schemas/schema.json"
 
 [default]
-description = "Allows sharing text through the system share sheet."
-permissions = ["allow-share-text"]
+description = "Allows sharing a text file through the system share sheet."
+permissions = ["allow-share-file"]

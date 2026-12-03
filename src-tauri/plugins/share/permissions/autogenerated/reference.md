@@ -1,10 +1,10 @@
 ## Default Permission
 
-Allows sharing text through the system share sheet.
+Allows sharing a text file through the system share sheet.
 
 #### This default permission set includes the following:
 
-- `allow-share-text`
+- `allow-share-file`
 
 ## Permission Table
 
@@ -18,12 +18,12 @@ Allows sharing text through the system share sheet.
 <tr>
 <td>
 
-`share:allow-share-text`
+`share:allow-share-file`
 
 </td>
 <td>
 
-Enables the share_text command without any pre-configured scope.
+Enables the share_file command without any pre-configured scope.
 
 </td>
 </tr>
@@ -31,12 +31,12 @@ Enables the share_text command without any pre-configured scope.
 <tr>
 <td>
 
-`share:deny-share-text`
+`share:deny-share-file`
 
 </td>
 <td>
 
-Denies the share_text command without any pre-configured scope.
+Denies the share_file command without any pre-configured scope.
 
 </td>
 </tr>

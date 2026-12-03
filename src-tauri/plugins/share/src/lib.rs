@@ -1,5 +1,6 @@
-//! Share some text through Android's share sheet (Messages, mail, WhatsApp…).
-//! Only Android has one here: elsewhere the command reports an error.
+//! Share some text as a .txt file through Android's share sheet (WhatsApp,
+//! mail, Drive…). Only Android has one here: elsewhere the command reports
+//! an error.
 
 use tauri::{
     plugin::{Builder, TauriPlugin},
@@ -14,15 +15,16 @@ mod android {
     pub struct Share<R: Runtime>(pub PluginHandle<R>);
 
     #[derive(Serialize)]
+    #[serde(rename_all = "camelCase")]
     struct Args<'a> {
         text: &'a str,
-        title: &'a str,
+        file_name: &'a str,
     }
 
     impl<R: Runtime> Share<R> {
-        pub fn share_text(&self, text: &str, title: &str) -> Result<(), String> {
+        pub fn share_file(&self, text: &str, file_name: &str) -> Result<(), String> {
             self.0
-                .run_mobile_plugin::<()>("shareText", Args { text, title })
+                .run_mobile_plugin::<()>("shareFile", Args { text, file_name })
                 .map_err(|e| e.to_string())
         }
     }
@@ -30,25 +32,25 @@ mod android {
 
 #[cfg(target_os = "android")]
 #[tauri::command]
-async fn share_text<R: Runtime>(
+async fn share_file<R: Runtime>(
     _app: tauri::AppHandle<R>,
     share: tauri::State<'_, android::Share<R>>,
     text: String,
-    title: String,
+    file_name: String,
 ) -> Result<(), String> {
-    share.share_text(&text, &title)
+    share.share_file(&text, &file_name)
 }
 
 #[cfg(not(target_os = "android"))]
 #[tauri::command]
-async fn share_text<R: Runtime>(_app: tauri::AppHandle<R>, text: String, title: String) -> Result<(), String> {
-    let _ = (text, title);
+async fn share_file<R: Runtime>(_app: tauri::AppHandle<R>, text: String, file_name: String) -> Result<(), String> {
+    let _ = (text, file_name);
     Err("Le partage n'existe que sur Android.".into())
 }
 
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("share")
-        .invoke_handler(tauri::generate_handler![share_text])
+        .invoke_handler(tauri::generate_handler![share_file])
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
             {

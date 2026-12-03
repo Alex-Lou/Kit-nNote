@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { txtFileName } from "../app/share";
 import { BackupError, mergeNotes, notesToText, parseBackup, toBackup } from "./backup";
 import { allTags, filterNotes } from "./search";
 import { convertKind, emptyNote, isBlank, normalizeTag, noteToText, type Note } from "./types";
@@ -126,5 +127,15 @@ describe("notesToText", () => {
     expect(text).toContain("modifiée le 3 décembre 2026");
     expect(text).toContain("(sans titre)");
     expect(text).toContain("(vide)");
+  });
+});
+
+describe("txtFileName", () => {
+  it("makes a safe .txt name from a title", () => {
+    expect(txtFileName("Courses")).toBe("Courses.txt");
+    expect(txtFileName(" a/b\\c: d?* ")).toBe("a b c d.txt");
+    expect(txtFileName("../secret")).toBe("secret.txt");
+    expect(txtFileName("   ")).toBe("note.txt");
+    expect(txtFileName("x".repeat(100))).toBe("x".repeat(60) + ".txt");
   });
 });

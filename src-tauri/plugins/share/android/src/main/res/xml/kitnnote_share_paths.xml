@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only folder other apps may read, and only the file they are given:
+     the app's cache, "share" subfolder. -->
+<paths>
+    <cache-path name="share" path="share/" />
+</paths>

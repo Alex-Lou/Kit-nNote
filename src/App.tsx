@@ -6,6 +6,7 @@ import { Icon } from "./components/Icon";
 import { Sheet, SheetItem } from "./components/Sheet";
 import { Toast, type ToastData } from "./components/Toast";
 import { BackupError, notesToText, parseBackup, toBackup } from "./notes/backup";
+import { shareFile } from "./app/share";
 import { openBackupFile, saveBackupFile } from "./notes/backupFile";
 import { NoteCard } from "./notes/NoteCard";
 import { NoteEditor } from "./notes/NoteEditor";
@@ -122,12 +123,10 @@ export default function App() {
   const exportText = async () => {
     try {
       const day = new Date().toISOString().slice(0, 10);
-      if (await saveBackupFile(`kit-nnote-${day}.txt`, notesToText(notes), "txt")) {
-        notify("Notes enregistrées en texte");
-      }
+      await shareFile(notesToText(notes), `kit-nnote-${day}.txt`);
     } catch (e) {
       console.error("[backup] text export failed", e);
-      notify("L'export en texte a échoué.", { tone: "error" });
+      notify("Impossible de partager le fichier texte.", { tone: "error" });
     }
   };
 
@@ -312,8 +311,8 @@ export default function App() {
             />
             <SheetItem
               icon={<Icon name="text" />}
-              label="Exporter en texte lisible"
-              hint="Un fichier .txt à lire ou envoyer (ne se restaure pas)"
+              label="Partager en texte lisible"
+              hint="Toutes les notes dans un fichier .txt (ne se restaure pas)"
               onClick={() => {
                 close();
                 void exportText();
