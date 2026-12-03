@@ -31,6 +31,7 @@ mod android {
 #[cfg(target_os = "android")]
 #[tauri::command]
 async fn share_text<R: Runtime>(
+    _app: tauri::AppHandle<R>,
     share: tauri::State<'_, android::Share<R>>,
     text: String,
     title: String,
@@ -40,7 +41,7 @@ async fn share_text<R: Runtime>(
 
 #[cfg(not(target_os = "android"))]
 #[tauri::command]
-async fn share_text(text: String, title: String) -> Result<(), String> {
+async fn share_text<R: Runtime>(_app: tauri::AppHandle<R>, text: String, title: String) -> Result<(), String> {
     let _ = (text, title);
     Err("Le partage n'existe que sur Android.".into())
 }
