@@ -1,10 +1,11 @@
 ## Default Permission
 
-Allows sharing a text file through the system share sheet.
+Allows sharing a text file, and reading the file the app was opened with.
 
 #### This default permission set includes the following:
 
 - `allow-share-file`
+- `allow-take-incoming`
 
 ## Permission Table
 
@@ -37,6 +38,32 @@ Enables the share_file command without any pre-configured scope.
 <td>
 
 Denies the share_file command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`share:allow-take-incoming`
+
+</td>
+<td>
+
+Enables the take_incoming command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`share:deny-take-incoming`
+
+</td>
+<td>
+
+Denies the take_incoming command without any pre-configured scope.
 
 </td>
 </tr>

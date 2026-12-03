@@ -307,10 +307,22 @@
           "markdownDescription": "Denies the share_file command without any pre-configured scope."
         },
         {
-          "description": "Allows sharing a text file through the system share sheet.\n#### This default permission set includes:\n\n- `allow-share-file`",
+          "description": "Enables the take_incoming command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-take-incoming",
+          "markdownDescription": "Enables the take_incoming command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the take_incoming command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-take-incoming",
+          "markdownDescription": "Denies the take_incoming command without any pre-configured scope."
+        },
+        {
+          "description": "Allows sharing a text file, and reading the file the app was opened with.\n#### This default permission set includes:\n\n- `allow-share-file`\n- `allow-take-incoming`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows sharing a text file through the system share sheet.\n#### This default permission set includes:\n\n- `allow-share-file`"
+          "markdownDescription": "Allows sharing a text file, and reading the file the app was opened with.\n#### This default permission set includes:\n\n- `allow-share-file`\n- `allow-take-incoming`"
         }
       ]
     }

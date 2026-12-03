@@ -1,7 +1,7 @@
 [package]
 name = "tauri-plugin-share"
 version = "0.1.0"
-description = "Kit-nNote: open Android's share sheet with some text."
+description = "Kit-nNote: share a text file, and receive text files, on Android."
 edition = "2021"
 publish = false
 links = "tauri-plugin-share"
@@ -12,3 +12,4 @@ tauri-plugin = { version = "2", features = ["build"] }
 [dependencies]
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"

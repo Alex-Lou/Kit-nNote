@@ -1,6 +1,7 @@
-//! Share some text as a .txt file through Android's share sheet (WhatsApp,
-//! mail, Drive…). Only Android has one here: elsewhere the command reports
-//! an error.
+//! Sharing, both ways, on Android:
+//! - `share_file`: share some text as a .txt file through the share sheet;
+//! - `take_incoming`: the text file (or plain text) the app was opened with,
+//!   once. Elsewhere there is nothing to share or receive.
 
 use tauri::{
     plugin::{Builder, TauriPlugin},
@@ -22,6 +23,12 @@ mod android {
     }
 
     impl<R: Runtime> Share<R> {
+        pub fn take_incoming(&self) -> Result<serde_json::Value, String> {
+            self.0
+                .run_mobile_plugin::<serde_json::Value>("takeIncoming", ())
+                .map_err(|e| e.to_string())
+        }
+
         pub fn share_file(&self, text: &str, file_name: &str) -> Result<(), String> {
             self.0
                 .run_mobile_plugin::<()>("shareFile", Args { text, file_name })
@@ -48,9 +55,24 @@ async fn share_file<R: Runtime>(_app: tauri::AppHandle<R>, text: String, file_na
     Err("Le partage n'existe que sur Android.".into())
 }
 
+#[cfg(target_os = "android")]
+#[tauri::command]
+async fn take_incoming<R: Runtime>(
+    _app: tauri::AppHandle<R>,
+    share: tauri::State<'_, android::Share<R>>,
+) -> Result<serde_json::Value, String> {
+    share.take_incoming()
+}
+
+#[cfg(not(target_os = "android"))]
+#[tauri::command]
+async fn take_incoming<R: Runtime>(_app: tauri::AppHandle<R>) -> Result<serde_json::Value, String> {
+    Ok(serde_json::Value::Null)
+}
+
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("share")
-        .invoke_handler(tauri::generate_handler![share_file])
+        .invoke_handler(tauri::generate_handler![share_file, take_incoming])
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
             {

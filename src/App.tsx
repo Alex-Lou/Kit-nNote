@@ -6,6 +6,7 @@ import { Icon } from "./components/Icon";
 import { Sheet, SheetItem } from "./components/Sheet";
 import { Toast, type ToastData } from "./components/Toast";
 import { BackupError, notesToText, parseBackup, toBackup } from "./notes/backup";
+import { takeIncoming } from "./app/incoming";
 import { shareFile } from "./app/share";
 import { openBackupFile, saveBackupFile } from "./notes/backupFile";
 import { NoteCard } from "./notes/NoteCard";
@@ -15,6 +16,8 @@ import { TrashSheet } from "./notes/TrashSheet";
 import { allTags, filterNotes } from "./notes/search";
 import { emptyNote, type Note, type NoteKind } from "./notes/types";
 import { useNotes } from "./notes/useNotes";
+import { baseName } from "./viewer/format";
+import { FileViewer, type OpenedFile, type ViewerExit } from "./viewer/FileViewer";
 
 type Editing = { note: Note; isNew: boolean } | null;
 
@@ -75,6 +78,67 @@ export default function App() {
       notify("Impossible d'ouvrir le téléchargement.", { tone: "error" });
     }
   };
+
+  // A text file or some text sent from another app ("Ouvrir avec",
+  // "Partager"): asked for once the notes are loaded, and each time the app
+  // comes back to the front (the phone hands it over meanwhile).
+  const [opened, setOpened] = useState<OpenedFile | null>(null);
+  const ready = state === "ready";
+  useEffect(() => {
+    if (!ready) return;
+    let alive = true;
+    const check = async () => {
+      try {
+        const inc = await takeIncoming();
+        if (!alive || !inc) return;
+        if (inc.kind === "error") notify(inc.message, { tone: "error" });
+        else if (inc.kind === "file") setOpened({ name: inc.name, mime: inc.mime, text: inc.text });
+        else {
+          const note = { ...emptyNote("text"), title: inc.subject.trim(), body: inc.text.trim() };
+          save(note);
+          setEditing({ note, isNew: false });
+          notify("Nouvelle note avec le texte partagé");
+        }
+      } catch (e) {
+        console.error("[incoming] failed", e);
+      }
+    };
+    void check();
+    const onShow = () => document.visibilityState === "visible" && void check();
+    document.addEventListener("visibilitychange", onShow);
+    return () => {
+      alive = false;
+      document.removeEventListener("visibilitychange", onShow);
+    };
+  }, [ready, save, notify]);
+
+  const openedBackup = useMemo(() => {
+    if (!opened) return null;
+    try {
+      return parseBackup(opened.text);
+    } catch {
+      return null;
+    }
+  }, [opened]);
+
+  const closeViewer = useCallback(
+    (exit: ViewerExit) => {
+      const file = opened;
+      setOpened(null);
+      if (!file || !exit) return;
+      if ("restore" in exit) {
+        if (!openedBackup) return;
+        const count = importNotes(openedBackup);
+        notify(count === 0 ? "Tout était déjà à jour" : `${count} note${count > 1 ? "s" : ""} restaurée${count > 1 ? "s" : ""}`);
+        return;
+      }
+      const note = { ...emptyNote("text"), title: baseName(file.name), body: exit.keep };
+      save(note);
+      setEditing({ note, isNew: false });
+      notify("Gardé dans tes notes");
+    },
+    [opened, openedBackup, importNotes, save, notify],
+  );
 
   const tags = useMemo(() => allTags(notes), [notes]);
   const activeTag = tag !== null && tags.includes(tag) ? tag : null;
@@ -339,6 +403,15 @@ export default function App() {
           </>
         )}
       </Sheet>
+
+      {opened && (
+        <FileViewer
+          file={opened}
+          backupCount={openedBackup ? openedBackup.length : null}
+          onClose={closeViewer}
+          notify={notify}
+        />
+      )}
 
       <TrashSheet
         open={trashOpen}
