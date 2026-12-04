@@ -65,7 +65,10 @@ class SharePlugin(private val activity: Activity) : Plugin(activity) {
                 addCategory(Intent.CATEGORY_OPENABLE)
                 type = "*/*"
             }
-            val foldUp = Intent(ask).setPackage(FOLD_UP)
+            // Fold-Up: only the files Kit-nNote reads (texts), the recent ones first. Android's own
+            // picker keeps */* (it would hide .md, .log… that it doesn't know as text).
+            val foldUp = Intent(ask).setPackage(FOLD_UP).setType("text/*")
+                .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/*", "application/json", "application/xml"))
             val intent = if (foldUp.resolveActivity(activity.packageManager) != null) foldUp else ask
             startActivityForResult(invoke, intent, "pickFileResult")
         } catch (e: Exception) {
